@@ -256,7 +256,7 @@
    var API_URL = 'https://script.google.com/macros/s/AKfyc.../exec';
    ================================================================ */
 var API_URL = 'https://script.google.com/macros/s/AKfycbwBGvUhnTknuCOqXR9aOv_MifJdL5OoIO7GDVaBvkmze4U_vsiZy5nsJ-nvlZnDL-py/exec';
-var APP_VERSION = '3.0';
+var APP_VERSION = '3.0.1';
 </script>
 <script>
 var state = {
@@ -314,6 +314,29 @@ function el(id) {
   };
 }
 function adaEl(id) { return !!document.getElementById(id); }
+/* Simpanan lokal agar bukaan berikutnya sekejap walau server tidur:
+   data publik & bootstrap terakhir ditampilkan dulu, lalu disegarkan
+   di belakang. Password tidak pernah disimpan; token memang sudah
+   tersimpan terpisah seperti sebelumnya. */
+function bacaSimpanan(key) {
+  try {
+    var raw = localStorage.getItem(key);
+    var v = raw ? JSON.parse(raw) : null;
+    return v && typeof v === 'object' ? v : null;
+  } catch (e) { return null; }
+}
+function tulisSimpanan(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* penuh/diblokir: abaikan */ }
+}
+function hapusSimpanan(key) {
+  try { localStorage.removeItem(key); } catch (e) { /* abaikan */ }
+}
+var simpananPublik = bacaSimpanan('espj_public_form_v1');
+if (simpananPublik && Array.isArray(simpananPublik.kendaraan)) {
+  state.publicVehicles = simpananPublik.kendaraan;
+  state.publicAktif = simpananPublik.aktif !== false;
+  state.sudahSetup = simpananPublik.sudah_setup !== false;
+}
 function asArray(v) { return Array.isArray(v) ? v : []; }
 function asObject(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
 function requireArray(v, message) {
@@ -536,19 +559,37 @@ function isReviewer() { return state.user && (state.user.peran === 'ADMIN' || st
 /* ---------------- Masuk dan kerangka aplikasi ---------------- */
 
 async function init() {
-  // Form publik langsung tampil; kendaraan dimuat terpisah.
+  // Form publik langsung tampil dari simpanan lokal bila ada;
+  // kendaraan tetap disegarkan di belakang tanpa mengosongkan layar.
   renderPublic(state.publicMode);
-  if (!state.token) loadPublicVehicles();
-  if (state.token) {
+  if (!state.token) { loadPublicVehicles(); return; }
+  var simpanan = bacaSimpanan('espj_bootstrap_v1');
+  var dariSimpanan = false;
+  if (simpanan && simpanan.user) {
     try {
-      await loadBootstrap();
+      applyBootstrap(simpanan);
+      dariSimpanan = true;
       renderApp('beranda');
-    } catch (e) {
+    } catch (e) { hapusSimpanan('espj_bootstrap_v1'); }
+  }
+  try {
+    await loadBootstrap();
+    // Segarkan tampilan hanya bila user masih di beranda/pilihan modul,
+    // agar isian yang sedang diketik di halaman lain tidak hilang.
+    if (!dariSimpanan || state.view === 'beranda' || state.view === 'modul') {
+      renderApp(state.view === 'modul' ? 'modul' : 'beranda');
+    }
+  } catch (e) {
+    var pesan = e && e.message ? String(e.message) : '';
+    if (/Sesi berakhir|Akun tidak aktif/.test(pesan) || !dariSimpanan) {
       state.token = ''; state.user = null; state.bootstrapped = false;
       localStorage.removeItem('espj_token');
+      hapusSimpanan('espj_bootstrap_v1');
       renderPublic(state.publicMode);
       loadPublicVehicles();
     }
+    // Gagal jaringan/server lama: tampilan simpanan tetap dipakai,
+    // user tidak dikeluarkan dan isian tidak hilang.
   }
 }
 
@@ -565,6 +606,7 @@ function applyBootstrap(d) {
   state.dashboardServicePrefetch = d.dashboard_service || null;
   if (state.user.peran === 'PEMERIKSA') state.selectedBidang = state.user.bidang_id || '';
   if (state.user.peran === 'PEMOHON') state.selectedBidang = '';
+  tulisSimpanan('espj_bootstrap_v1', d);
   return d;
 }
 
@@ -652,6 +694,7 @@ async function doLogout() {
   state.token = ''; state.user = null; state.bootstrapped = false;
   state.selectedBidang = ''; state.detail = null;
   localStorage.removeItem('espj_token');
+  hapusSimpanan('espj_bootstrap_v1');
   state.module = '';
   renderPublic('pilih');
   loadPublicVehicles();
@@ -1165,22 +1208,45 @@ function publicRevisionLookupHtml() {
     '<button class="btn secondary" onclick="renderPublic(\'pilih\')">Kembali</button></div>';
 }
 
+var publicRefreshing = false;
 async function loadPublicVehicles(force) {
-  if (state.publicVehicles !== null && !force && !state.publicError) return;
-  state.publicError = '';
-  var box = el('publicVehicleBox');
-  if (box) box.innerHTML = '<div class="loading">Memuat daftar kendaraan…</div>';
+  if (publicRefreshing) return;
+  publicRefreshing = true;
+  var adaSimpanan = state.publicVehicles !== null;
+  if (!adaSimpanan) {
+    state.publicError = '';
+    var box = el('publicVehicleBox');
+    if (box && adaEl('publicVehicleBox')) {
+      box.innerHTML = '<div class="loading">Memuat daftar kendaraan…</div>';
+    }
+  }
   try {
     var d = requireObject(await callTimeout(30000, 'getPublicFormData', []),
       'Daftar kendaraan belum dapat dimuat. Tekan Coba Lagi.');
+    var wasAktif = state.publicAktif;
     state.publicAktif = d.aktif !== false;
     state.sudahSetup = d.sudah_setup !== false;
     state.publicVehicles = asArray(d.kendaraan);
-    if (!state.user) updatePublicVehicleBox();
+    state.publicError = '';
+    tulisSimpanan('espj_public_form_v1', {
+      aktif: state.publicAktif, sudah_setup: state.sudahSetup,
+      kendaraan: state.publicVehicles
+    });
+    if (!state.user) {
+      if (!wasAktif && state.publicAktif) renderPublic(state.publicMode);
+      else if (wasAktif && !state.publicAktif && state.publicMode === 'pilih') {
+        renderPublic(state.publicMode);
+      } else updatePublicVehicleBox();
+    }
   } catch (e) {
-    state.publicVehicles = [];
-    state.publicError = friendlyError(e, 'Daftar kendaraan belum dapat dimuat. Tekan Coba Lagi.');
-    if (!state.user) updatePublicVehicleBox();
+    if (!adaSimpanan) {
+      state.publicVehicles = [];
+      state.publicError = friendlyError(e, 'Daftar kendaraan belum dapat dimuat. Tekan Coba Lagi.');
+      if (!state.user) updatePublicVehicleBox();
+    }
+    // Ada simpanan: layar dan isian user dibiarkan apa adanya.
+  } finally {
+    publicRefreshing = false;
   }
 }
 
@@ -2478,7 +2544,7 @@ async function doSaveVehicle(id, btn) {
       return v;
     });
     if (!found) state.vehicles.push(saved);
-    state.publicVehicles = null;
+    state.publicVehicles = null; hapusSimpanan('espj_public_form_v1');
     toast('Kendaraan tersimpan.');
     renderApp('pengaturan');
   } catch (e) { restore(); toast(friendlyError(e)); }
@@ -2490,7 +2556,7 @@ async function doDeleteVehicle(id, btn) {
   try {
     await callTimeout(30000, 'deleteVehicle', [state.token, id]);
     state.vehicles = state.vehicles.filter(function (v) { return v.id !== id; });
-    state.publicVehicles = null;
+    state.publicVehicles = null; hapusSimpanan('espj_public_form_v1');
     toast('Kendaraan dihapus.');
     renderApp('pengaturan');
   } catch (e) { restore(); toast(friendlyError(e)); }
@@ -2532,7 +2598,7 @@ async function doSaveSettings(btn) {
     var payload = {};
     keys.forEach(function (k) { if (adaEl('set_' + k)) payload[k] = el('set_' + k).value; });
     await callTimeout(30000, 'savePrintSettings', [state.token, payload]);
-    state.publicVehicles = null;
+    state.publicVehicles = null; hapusSimpanan('espj_public_form_v1');
     toast('Dokumen tersimpan.');
     restore();
   } catch (e) { restore(); toast(friendlyError(e)); }
