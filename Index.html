@@ -1,0 +1,3452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-SPJ — BBM &amp; Service</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#fff; --text:#17202a; --muted:#64748b; --line:#dbe3ea;
+    --primary:#0f766e; --primary-dark:#115e59; --accent:#f59e0b;
+    --danger:#b91c1c; --warn:#b45309; --ok:#15803d; --info:#1d4ed8;
+    --radius:14px; --shadow:0 8px 28px rgba(15,23,42,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
+  .hidden{display:none!important}
+  .topbar{background:#0b3b39;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+  .brand{font-size:22px;font-weight:700;letter-spacing:.2px}
+  .brand small{display:block;font-size:12px;font-weight:400;opacity:.85;margin-top:2px}
+  .userbox{font-size:13px;text-align:right}
+  .nav{background:#fff;border-bottom:1px solid var(--line);padding:8px 12px;display:flex;gap:8px;overflow-x:auto}
+  .nav button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;white-space:nowrap}
+  .nav button.active{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
+  .wrap{max-width:1120px;margin:0 auto;padding:18px 14px 48px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .auth{max-width:460px;margin:48px auto;padding:0 14px}
+  h1{font-size:24px;margin:0 0 8px} h2{font-size:19px;margin:0 0 12px} h3{font-size:16px;margin:18px 0 10px}
+  p{line-height:1.55}.muted{color:var(--muted);font-size:13px}
+  label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+  input,select,textarea{width:100%;border:1px solid #b8c4d0;border-radius:10px;padding:11px 12px;background:#fff}
+  textarea{min-height:82px;resize:vertical}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .btn{border:0;border-radius:10px;padding:11px 16px;background:var(--primary);color:#fff;font-weight:700}
+  .btn:hover{background:var(--primary-dark)}
+  .btn.secondary{background:#e8eef3;color:var(--text)}
+  .btn.warn{background:var(--warn)} .btn.danger{background:var(--danger)} .btn.info{background:var(--info)}
+  .btn.small{padding:7px 10px;font-size:13px;border-radius:8px}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+  .badge{display:inline-block;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700;background:#e2e8f0}
+  .badge.DIAJUKAN{background:#dbeafe;color:#1e40af}.badge.PERLU_PERBAIKAN{background:#fef3c7;color:#92400e}
+  .badge.DISETUJUI{background:#dcfce7;color:#166534}.badge.SUDAH_SPJ{background:#ccfbf1;color:#115e59}
+  .badge.DITOLAK{background:#fee2e2;color:#991b1b}
+  .pocket{border-top:6px solid var(--primary)}
+  .pocket.solar{border-top-color:var(--accent)}
+  .money{font-size:24px;font-weight:800;margin:6px 0}
+  .progress{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:10px 0}
+  .progress span{display:block;height:100%;background:var(--primary)}
+  .solar .progress span{background:var(--accent)}
+  .kv{display:grid;grid-template-columns:170px 1fr;gap:7px 12px;font-size:14px}
+  .kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  .tablewrap{overflow-x:auto}
+  .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+  .photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .photo-box{border:1px dashed #94a3b8;border-radius:12px;padding:12px;background:#f8fafc}
+  .photo-box img{width:100%;max-height:340px;object-fit:contain;border-radius:8px;background:#fff}
+  .photo-preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px}
+  .photo-preview-grid figure{margin:0;text-align:center}
+  .photo-preview-grid img{width:100%;height:110px;object-fit:cover;border-radius:8px;background:#fff}
+  .photo-preview-grid figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+  .photo-count{font-weight:700;margin-top:10px}
+  .notice{border-left:5px solid var(--accent);background:#fffbeb;padding:12px 14px;border-radius:8px;margin:12px 0}
+  .error{border-left:5px solid var(--danger);background:#fef2f2;padding:12px 14px;border-radius:8px;margin:12px 0;color:#7f1d1d}
+  .success{border-left:5px solid var(--ok);background:#f0fdf4;padding:12px 14px;border-radius:8px;margin:12px 0}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111827;color:#fff;
+    padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);z-index:50;max-width:92vw;text-align:center}
+
+  .modal-backdrop{position:fixed;inset:0;background:rgba(11,59,57,.45);backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;padding:18px;z-index:90}
+  .modal-box{background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(15,23,42,.28);
+    max-width:420px;width:100%;padding:26px 24px 20px;text-align:center;animation:modalIn .18s ease-out}
+  @keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  .modal-icon{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:#ccfbf1;color:var(--primary-dark);
+    display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800}
+  .modal-icon.danger{background:#fee2e2;color:var(--danger)}
+  .modal-title{font-size:19px;font-weight:800;margin:0 0 8px}
+  .modal-msg{color:var(--muted);line-height:1.55;margin:0}
+  .modal-actions{display:flex;gap:10px;margin-top:22px}
+  .modal-actions .btn{flex:1;padding:13px 16px;border-radius:12px}
+  .loading{padding:36px;text-align:center;color:var(--muted)}
+  #loadingBar{position:fixed;top:0;left:0;height:4px;background:var(--accent);width:0;z-index:80;transition:width .25s}
+  #loadingBar.on{width:82%}
+  .budget-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .budget-card{cursor:pointer;text-align:left;width:100%;font:inherit}
+  .budget-card:hover{border-color:var(--primary)}
+  .segmented{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .segmented button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:700}
+  .segmented button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700}
+  .tabs button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  details.card{padding:0;overflow:hidden}
+  details.card>summary{cursor:pointer;font-size:18px;font-weight:800;padding:17px 18px;list-style:none}
+  details.card>summary::-webkit-details-marker{display:none}
+  details.card>.details-body{padding:0 18px 18px}
+  details.lanjutan{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:14px}
+  details.lanjutan>summary{cursor:pointer;font-weight:700}
+  .honeypot{position:absolute;left:-9999px;top:-9999px;height:1px;overflow:hidden}
+  .receipt-code{font-size:28px;font-weight:900;letter-spacing:.06em;text-align:center;margin:16px 0}
+  .photo-error{color:var(--danger);font-size:13px}
+  .module-card{min-height:150px}
+  .module-icon{font-size:34px;margin-bottom:8px}
+  .svc-item{display:grid;grid-template-columns:2fr .7fr 1fr 1fr auto;gap:0 12px;align-items:end;
+    border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin-bottom:10px;background:#fbfcfd}
+  .amount-box-screen{border:1px solid var(--line);background:#eef7f5;border-radius:12px;
+    padding:14px 16px;margin:14px 0;font-size:18px}
+  .skeleton{height:18px;border-radius:8px;margin:12px 0;
+    background:linear-gradient(90deg,#e5e7eb 25%,#f3f4f6 50%,#e5e7eb 75%);
+    background-size:200% 100%;animation:skeletonPulse 1.2s infinite}
+  .skeleton.short{width:55%}
+  @keyframes skeletonPulse{to{background-position:-200% 0}}
+  .version-label{font-size:11px;opacity:.75;margin-top:2px}
+  @media(max-width:760px){.svc-item{grid-template-columns:1fr 1fr}}
+  @media(max-width:760px){.budget-grid{grid-template-columns:1fr}}
+  .kk-scroll{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:10px}
+  .kk-table{border-collapse:collapse;font-size:13px;white-space:nowrap}
+  .kk-table th,.kk-table td{border:1px solid var(--line);padding:8px 7px;vertical-align:middle}
+  .kk-table thead th{background:#eef4f3;text-align:center;color:var(--text);text-transform:none;letter-spacing:0}
+  .kk-table .num{text-align:right;font-variant-numeric:tabular-nums}
+  .kk-table .center{text-align:center}
+  .kk-table tfoot th,.kk-table tfoot td{background:#f1f5f9;font-weight:700}
+  .kk-head{text-align:center;margin-bottom:14px}
+  .kk-head .kk-title{font-size:19px;font-weight:800;text-transform:uppercase}
+  .kk-head .kk-subtitle{font-size:16px;font-weight:700;text-transform:uppercase;margin-top:4px}
+  .kk-meta{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0;font-size:14px}
+  .kk-notes{font-size:13px;line-height:1.55;margin-top:14px}
+  @media(max-width:760px){
+    .grid,.grid3,.photo-grid{grid-template-columns:1fr}
+    .filters{grid-template-columns:1fr 1fr}
+    .kv{grid-template-columns:128px 1fr}
+    .userbox{text-align:left}
+    th,td{padding:9px 6px}
+  }
+  /* ---------- Cetak A4 ---------- */
+  #printArea{display:none}
+  @media print{
+    @page{size:A4;margin:0}
+    body{background:#fff}
+    #app,#toast,#confirmModal{display:none!important}
+    #printArea{display:block;color:#000;font-family:"Times New Roman",Times,serif;font-size:12pt}
+    .page{page-break-after:always;min-height:297mm;position:relative;padding:6mm 12mm 12mm;box-sizing:border-box}
+    .page:last-child{page-break-after:auto}
+    .kop{text-align:center;border-bottom:3px double #000;padding-bottom:8px;margin-bottom:16px}
+    .kop .l1{font-size:14pt;font-weight:700;text-transform:uppercase}
+    .kop .l2{font-size:16pt;font-weight:700;text-transform:uppercase}
+    .doc-title{text-align:center;font-size:16pt;font-weight:700;text-transform:uppercase;margin:14px 0 4px}
+    .doc-no{text-align:center;margin-bottom:18px}
+    .print-kv{width:100%;border-collapse:collapse;margin:12px 0}
+    .print-kv td{border:0;padding:4px 6px;vertical-align:top}
+    .print-kv td:first-child{width:34%}
+    .print-table{width:100%;border-collapse:collapse;font-size:10pt}
+    .print-table th,.print-table td{border:1px solid #000;padding:4px 5px;color:#000;text-transform:none;letter-spacing:0}
+    .print-table th{text-align:center;background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .right{text-align:right}.center{text-align:center}
+    .amount-box{border:1px solid #000;padding:10px 14px;font-size:14pt;font-weight:700;margin:16px 0}
+    .sign-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:34px;text-align:center}
+    .sign-grid.three{grid-template-columns:1fr 1fr 1fr}
+    .sign-space{height:72px}
+    .sign-name{font-weight:700;text-decoration:underline}
+    .caption{margin-top:8px;font-size:11pt}
+    .small-print{font-size:9.5pt}
+    @page landscape{size:A4 landscape;margin:0}
+    .page.landscape{page:landscape;min-height:210mm;padding:10mm}
+    .kk-print{font-family:Arial,Helvetica,sans-serif;font-size:9pt}
+    .kk-print .kk-head{margin-bottom:8px}
+    .kk-print .kk-title{font-size:14pt}
+    .kk-print .kk-subtitle{font-size:12pt}
+    .kk-print .kk-meta{font-size:9.5pt;margin:6px 0}
+    .kk-print .kk-table{width:100%;font-size:8pt}
+    .kk-print .kk-table th,.kk-print .kk-table td{border:1px solid #000;padding:3px 4px;color:#000}
+    .kk-print .kk-table thead th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .kk-print .kk-table tfoot th,.kk-print .kk-table tfoot td{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .kk-print .kk-notes{font-size:8.5pt;margin-top:8px}
+    /* Template resmi PO/dokumentasi/kartu kerja v1.2 */
+    .kop-resmi{border-bottom:3.5px solid #000;padding-bottom:8px;margin-bottom:14px}
+    .kop-resmi .kop-baris{display:flex;align-items:flex-start;justify-content:center;gap:8px}
+    .kop-resmi .kop-logo{width:68px;height:88px;object-fit:contain;margin-top:2px;flex:0 0 68px}
+    .kop-resmi .kop-teks{text-align:center}
+    .kop-resmi .l1{font-size:15pt;text-transform:uppercase;line-height:1.3;white-space:nowrap}
+    .kop-resmi .l2{font-size:19.5pt;font-weight:700;text-transform:uppercase;line-height:1.25;white-space:nowrap}
+    .kop-resmi .kop-alamat{font-size:10.5pt;margin-top:2px;line-height:1.35;white-space:nowrap}
+    .kop-resmi .kop-email{font-size:10.5pt;font-style:italic;line-height:1.35}
+    .kop-resmi .kop-kota{font-size:11.5pt;text-transform:uppercase;line-height:1.35}
+    .kop-teks-saja{text-align:center;margin-bottom:10px}
+    .kop-teks-saja .l1{font-size:14pt;font-weight:700;text-transform:uppercase}
+    .kop-teks-saja .l2{font-size:16pt;font-weight:700;text-transform:uppercase}
+    .po-kepada{margin-left:auto;width:46%;margin-bottom:12px;line-height:1.45}
+    .po-identitas{font-weight:700;text-decoration:underline;margin:10px 0 4px}
+    .po-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:11.5pt}
+    .po-table th,.po-table td{border:1px solid #000;padding:6px 8px;color:#000;text-transform:none;letter-spacing:0}
+    .po-table th{text-align:center;background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .sign-po{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:28px;text-align:center}
+    .sign-tengah{text-align:center;margin-top:30px}
+    .dok-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .dok-grid figure{margin:0;text-align:center}
+    .dok-grid img{width:100%;object-fit:contain;border:1px solid #999}
+    .dok-grid.baris-1 img{height:150mm}
+    .dok-grid.baris-2 img{height:76mm}
+    .dok-grid.baris-3 img{height:49mm}
+    .dok-grid.baris-4 img{height:35mm}
+    .dok-grid figcaption{font-size:9.5pt;margin-top:2px}
+    .kartu-kerja-print{font-size:10.5pt}
+    .kartu-kerja-print .print-table{font-size:9.5pt}
+    .kartu-kerja-print .print-table th,.kartu-kerja-print .print-table td{padding:2.5px 4px}
+    .kartu-kerja-print .sign-grid{margin-top:22px}
+  }
+</style>
+</head>
+<body>
+<div id="loadingBar"></div>
+<div id="app">
+  <div class="topbar"><div class="brand">E-SPJ<small>BBM &amp; Service Kendaraan</small></div>
+  <div class="userbox"><button class="btn small secondary" onclick="showLogin()">Login</button></div></div>
+  <div class="wrap"><div class="card">
+    <h1>Pengajuan SPJ Kendaraan</h1>
+    <p class="muted">Pilih dulu mau mengisi apa. Tidak perlu login.</p>
+    <div class="budget-grid">
+      <button class="card budget-card module-card" onclick="state.revision=null;renderPublic('pengajuan')">
+        <div class="module-icon">⛽</div><h2>Isi BBM</h2>
+        <p class="muted">Pengajuan pengisian bahan bakar kendaraan, seperti sebelumnya.</p>
+        <strong>Mulai isi BBM →</strong></button>
+      <button class="card budget-card module-card" onclick="state.revisionService=null;renderPublic('service')">
+        <div class="module-icon">🔧</div><h2>Service Kendaraan</h2>
+        <p class="muted">Pengajuan servis/perbaikan: rincian item satu-satu, total otomatis, foto lampiran wajib.</p>
+        <strong>Mulai isi Service →</strong></button>
+    </div>
+    <div class="skeleton"></div><div class="skeleton short"></div>
+    <p class="muted">Daftar kendaraan sedang dimuat di belakang…</p>
+  </div></div>
+</div>
+<div id="printArea"></div>
+<div id="toast" class="hidden"></div>
+<div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-box">
+    <div id="confirmIcon" class="modal-icon">?</div>
+    <h2 id="confirmTitle" class="modal-title">Konfirmasi</h2>
+    <p id="confirmMsg" class="modal-msg"></p>
+    <div class="modal-actions">
+      <button id="confirmCancel" class="btn secondary" type="button">Batal</button>
+      <button id="confirmOk" class="btn" type="button">Ya, lanjut</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   KONFIGURASI — GANTI SATU BARIS INI SAJA
+   Tempel alamat Web App Apps Script (yang berakhiran /exec) di
+   antara tanda kutip di bawah. Contoh:
+   var API_URL = 'https://script.google.com/macros/s/AKfyc.../exec';
+   ================================================================ */
+var API_URL = 'https://script.google.com/macros/s/AKfycbwBGvUhnTknuCOqXR9aOv_MifJdL5OoIO7GDVaBvkmze4U_vsiZy5nsJ-nvlZnDL-py/exec';
+var APP_VERSION = '3.0';
+</script>
+<script>
+var state = {
+  token: localStorage.getItem('espj_token') || '',
+  user: null,
+  view: 'beranda',
+  vehicles: [],
+  bidang: [],
+  selectedBidang: '',
+  pptk: [],
+  editing: null,
+  detail: null,
+  formPhotos: [],
+  catatan: [],
+  editingCatatan: null,
+  rekap: null,
+  kartuKendali: null,
+  kkFilters: null,
+  kkTab: 'laporan',
+  tahun: new Date().getFullYear(),
+  bootstrapped: false,
+  bidangTambahan: 0,
+  pptkAktif: [],
+  publicVehicles: null,
+  publicAktif: true,
+  sudahSetup: true,
+  publicMode: 'pilih',
+  module: '',
+  revisionService: null,
+  serviceDetail: null,
+  serviceFilters: null,
+  dashboardServicePrefetch: null,
+  kartuKendaliService: null,
+  publicError: '',
+  revision: null,
+  revisionCode: '',
+  revisionPlat: '',
+  pengaturan: null,
+  dashboardPrefetch: null
+};
+
+function esc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function el(id) {
+  // Hasil muat yang selesai setelah layar berganti tidak boleh meledak
+  // jadi error satu halaman: elemen yang sudah tidak ada diganti
+  // penampung kosong, tulisannya dibuang diam-diam.
+  return document.getElementById(id) || {
+    innerHTML: '', textContent: '', value: '', disabled: false,
+    style: {}, classList: { add: function () {}, remove: function () {} },
+    setAttribute: function () {}, focus: function () {}, click: function () {}
+  };
+}
+function adaEl(id) { return !!document.getElementById(id); }
+function asArray(v) { return Array.isArray(v) ? v : []; }
+function asObject(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+function requireArray(v, message) {
+  if (!Array.isArray(v)) throw new Error(message);
+  return v;
+}
+function requireObject(v, message) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error(message);
+  return v;
+}
+function friendlyError(e, fallback) {
+  var message = e && e.message ? String(e.message) : String(e || '');
+  message = message.replace(/^Error:\s*/i, '').trim();
+  if (/NetworkError|Connection failure|HTTP 0/i.test(message)) {
+    return 'Koneksi ke server terputus saat memuat data. Tekan tombolnya sekali lagi.';
+  }
+  // Pesan asli selalu ditampilkan agar penyebabnya terlihat, tidak
+  // ditutup pesan umum.
+  return message || fallback || 'Data belum dapat dimuat. Tekan Coba Lagi.';
+}
+function toast(msg) {
+  var t = el('toast'); t.textContent = msg; t.classList.remove('hidden');
+  setTimeout(function () { t.classList.add('hidden'); }, 4200);
+}
+
+function confirmDialog(message, okLabel, danger) {
+  return new Promise(function (resolve) {
+    var modal = el('confirmModal'), ok = el('confirmOk'), cancel = el('confirmCancel');
+    el('confirmMsg').textContent = message;
+    el('confirmTitle').textContent = danger ? 'Hapus data ini?' : 'Yakin dengan keputusan ini?';
+    var icon = el('confirmIcon');
+    icon.textContent = danger ? '!' : '✓';
+    icon.className = 'modal-icon' + (danger ? ' danger' : '');
+    ok.textContent = okLabel || 'Ya, lanjut';
+    ok.className = 'btn' + (danger ? ' danger' : '');
+    modal.classList.remove('hidden');
+    function done(value) {
+      modal.classList.add('hidden');
+      ok.onclick = null; cancel.onclick = null; modal.onclick = null;
+      document.removeEventListener('keydown', onKey);
+      resolve(value);
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') done(false);
+      if (e.key === 'Enter') done(true);
+    }
+    ok.onclick = function () { done(true); };
+    cancel.onclick = function () { done(false); };
+    modal.onclick = function (e) { if (e.target === modal) done(false); };
+    document.addEventListener('keydown', onKey);
+    ok.focus();
+  });
+}
+var callInFlight = 0;
+var SAFE_RETRY_FUNCTIONS = {
+  getPublicFormData: 1, getBootstrap: 1, getDashboard: 1,
+  getServiceDashboard: 1, listSubmissions: 1, listService: 1,
+  getSubmission: 1, getService: 1, getPengaturanData: 1,
+  getKartuKendali: 1, getKartuKendaliService: 1, getRekap: 1,
+  listCatatanHarian: 1, getPrintSettings: 1
+};
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return callTimeout(45000, fn, args);
+}
+function callTimeout(ms, fn, args) {
+  callInFlight++;
+  var bar = el('loadingBar');
+  if (bar) bar.classList.add('on');
+  function finish() {
+    callInFlight = Math.max(0, callInFlight - 1);
+    if (!callInFlight && bar) bar.classList.remove('on');
+  }
+  function attempt() {
+    if (window.google && google.script && google.script.run) {
+      return new Promise(function (resolve, reject) {
+        var done = false;
+        var timer = setTimeout(function () {
+          if (done) return;
+          done = true;
+          reject(new Error('Server lama merespons. Periksa koneksi lalu coba lagi. ' +
+            'Isian form tidak hilang.'));
+        }, ms);
+        var runner = google.script.run
+          .withSuccessHandler(function (res) {
+            if (done) return;
+            done = true; clearTimeout(timer); resolve(res);
+          })
+          .withFailureHandler(function (e) {
+            if (done) return;
+            done = true; clearTimeout(timer);
+            reject(new Error(e && e.message ? e.message : String(e)));
+          });
+        runner[fn].apply(runner, args);
+      });
+    }
+    if (!API_URL || API_URL.indexOf('GANTI_DENGAN') === 0) {
+      return Promise.reject(new Error(
+        'Alamat server (API_URL) belum diisi di file index.html. ' +
+        'Tempel URL Web App Apps Script lalu unggah ulang.'));
+    }
+    var controller = window.AbortController ? new AbortController() : null;
+    var timer2 = setTimeout(function () { if (controller) controller.abort(); }, ms);
+    // Content-Type text/plain = simple request, tanpa preflight CORS
+    // yang tidak dijawab Apps Script. Isinya tetap JSON.
+    return fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, args: args }),
+      redirect: 'follow',
+      signal: controller ? controller.signal : undefined
+    }).then(function (res) {
+      clearTimeout(timer2);
+      return res.text();
+    }).then(function (text) {
+      var data;
+      try { data = JSON.parse(text); } catch (e) {
+        throw new Error('Jawaban server tidak dapat dibaca. Periksa API_URL ' +
+          '(harus URL Web App berakhiran /exec, akses Anyone), lalu coba lagi.');
+      }
+      if (!data.ok) throw new Error(data.error || 'Server menolak permintaan.');
+      return data.result;
+    }).catch(function (e) {
+      clearTimeout(timer2);
+      if (e && e.name === 'AbortError') {
+        throw new Error('Server lama merespons. Periksa koneksi lalu coba lagi. ' +
+          'Isian form tidak hilang.');
+      }
+      throw e;
+    });
+  }
+  return attempt().catch(function (e) {
+    // Satu coba ulang otomatis hanya untuk fungsi baca yang aman;
+    // kiriman/keputusan tidak diulang agar tidak dobel.
+    if (SAFE_RETRY_FUNCTIONS[fn]) return attempt();
+    throw e;
+  }).then(function (res) { finish(); return res; },
+    function (e) { finish(); throw e; });
+}
+function setBusy(btn, text) {
+  if (!btn) return function () {};
+  var oldText = btn.textContent;
+  btn.disabled = true;
+  if (text) btn.textContent = text;
+  return function () { btn.disabled = false; btn.textContent = oldText; };
+}
+function clientId() {
+  var id = localStorage.getItem('espj_client_id');
+  if (!id) {
+    id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+    localStorage.setItem('espj_client_id', id);
+  }
+  return id;
+}
+function anggaranName(id) {
+  var b = state.bidang.filter(function (x) { return x.id === id; })[0];
+  return b ? b.nama : (id || '');
+}
+function selectedAnggaranName() {
+  return anggaranName(state.selectedBidang) || 'Pilih anggaran';
+}
+
+function fmtRp(n) {
+  return 'Rp' + Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+function fmtNum(n) {
+  var v = Number(n) || 0;
+  return v.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+}
+function fmtLiter2(n) {
+  return (Number(n) || 0).toLocaleString('id-ID',
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtHargaSatuan(n) {
+  var v = Number(n) || 0;
+  if (Math.abs(v - Math.round(v)) < 0.005) return fmtRp(v);
+  return 'Rp' + v.toLocaleString('id-ID',
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+var BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function fmtTanggal(iso) {
+  if (!iso) return '-';
+  var p = String(iso).substring(0, 10).split('-');
+  if (p.length !== 3) return esc(iso);
+  return Number(p[2]) + ' ' + BULAN[Number(p[1]) - 1] + ' ' + p[0];
+}
+function fmtBulan(ym) {
+  var p = String(ym || '').split('-');
+  return p.length === 2 ? BULAN[Number(p[1]) - 1] + ' ' + p[0] : ym;
+}
+function statusLabel(s) {
+  return { DIAJUKAN:'Menunggu diperiksa', PERLU_PERBAIKAN:'Perlu perbaikan',
+    DISETUJUI:'Disetujui', SUDAH_SPJ:'Sudah SPJ', DITOLAK:'Ditolak' }[s] || s;
+}
+function roleLabel(r) {
+  return { ADMIN:'Admin Utama', PEMERIKSA:'Pemeriksa', PEMOHON:'Pemohon' }[r] || r;
+}
+function bidangOptions(selected) {
+  return state.bidang.map(function (b) {
+    return '<option value="' + esc(b.id) + '"' + (b.id === selected ? ' selected' : '') + '>' +
+      esc(b.nama) + '</option>';
+  }).join('');
+}
+function anggaranHeaderHtml() {
+  if (!state.user || state.user.peran === 'PEMOHON') return '';
+  var name = state.user.peran === 'PEMERIKSA'
+    ? (state.user.bidang_nama || anggaranName(state.user.bidang_id))
+    : selectedAnggaranName();
+  return '<span class="badge">' + esc(name) + '</span>' +
+    (state.user.peran === 'ADMIN' && state.selectedBidang
+      ? ' <button class="btn small secondary" onclick="gantiAnggaran()">Ganti Anggaran</button>' : '');
+}
+
+function kendaraanBidangLabel(v) {
+  return v && v.bidang_nama ? v.bidang_nama : 'Belum ditetapkan bidangnya';
+}
+function isReviewer() { return state.user && (state.user.peran === 'ADMIN' || state.user.peran === 'PEMERIKSA'); }
+
+
+/* ---------------- Masuk dan kerangka aplikasi ---------------- */
+
+async function init() {
+  // Form publik langsung tampil; kendaraan dimuat terpisah.
+  renderPublic(state.publicMode);
+  if (!state.token) loadPublicVehicles();
+  if (state.token) {
+    try {
+      await loadBootstrap();
+      renderApp('beranda');
+    } catch (e) {
+      state.token = ''; state.user = null; state.bootstrapped = false;
+      localStorage.removeItem('espj_token');
+      renderPublic(state.publicMode);
+      loadPublicVehicles();
+    }
+  }
+}
+
+function applyBootstrap(d) {
+  d = requireObject(d, 'Data awal belum dapat dimuat. Tekan Coba Lagi.');
+  state.user = requireObject(d.user, 'Data pengguna belum dapat dimuat. Silakan masuk kembali.');
+  state.bidang = asArray(d.bidang);
+  state.bidangTambahan = d.bidang_tambahan || 0;
+  state.vehicles = asArray(d.vehicles);
+  state.pptkAktif = asArray(d.pptk_aktif);
+  state.tahun = d.tahun || state.tahun;
+  state.bootstrapped = true;
+  state.dashboardPrefetch = d.dashboard || null;
+  state.dashboardServicePrefetch = d.dashboard_service || null;
+  if (state.user.peran === 'PEMERIKSA') state.selectedBidang = state.user.bidang_id || '';
+  if (state.user.peran === 'PEMOHON') state.selectedBidang = '';
+  return d;
+}
+
+async function loadBootstrap() {
+  return applyBootstrap(await callTimeout(30000, 'getBootstrap', [state.token]));
+}
+
+function publicHeaderHtml() {
+  return '<div class="topbar"><div class="brand">E-SPJ<small>BBM &amp; Service Kendaraan</small>' +
+    '<div class="version-label">v' + APP_VERSION + '</div></div>' +
+    '<div class="userbox"><button class="btn small secondary" onclick="showLogin()">Login</button></div></div>';
+}
+
+function showLogin() {
+  if (!state.sudahSetup) return renderSetup();
+  renderLogin();
+}
+
+function renderSetup() {
+  el('app').innerHTML = publicHeaderHtml() +
+    '<div class="auth"><div class="card">' +
+    '<h1>Setup Admin</h1><p class="muted">Buat akun admin utama pertama.</p><div id="authError"></div>' +
+    '<label>Nama admin</label><input id="su_nama" autocomplete="name">' +
+    '<label>Username</label><input id="su_username" autocomplete="username" placeholder="contoh: admin">' +
+    '<label>Password (minimal 8 karakter)</label><input id="su_password" type="password" autocomplete="new-password">' +
+    '<label>Ulangi password</label><input id="su_password2" type="password" autocomplete="new-password">' +
+    '<div class="actions"><button class="btn" id="btnSetup" onclick="doSetup(this)">Buat akun admin</button>' +
+    '<button class="btn secondary" onclick="renderPublic(state.publicMode);loadPublicVehicles()">Kembali</button></div>' +
+    '</div></div>';
+}
+
+async function doSetup(btn) {
+  var restore = setBusy(btn, 'Membuat akun…');
+  try {
+    if (el('su_password').value !== el('su_password2').value) throw new Error('Ulangi password tidak sama.');
+    var res = await callTimeout(60000, 'setupAdmin', [{
+      nama: el('su_nama').value, username: el('su_username').value, password: el('su_password').value
+    }]);
+    saveSession(res);
+    state.sudahSetup = true;
+    if (!state.bootstrapped) await loadBootstrap();
+    toast('Akun admin berhasil dibuat.');
+    renderApp('beranda');
+  } catch (e) { restore(); showAuthError(e); }
+}
+
+function renderLogin() {
+  el('app').innerHTML = publicHeaderHtml() +
+    '<div class="auth"><div class="card">' +
+    '<h1>Login</h1><p class="muted">Untuk admin utama dan pemeriksa.</p><div id="authError"></div>' +
+    '<label>Username</label><input id="li_username" autocomplete="username">' +
+    '<label>Password</label><input id="li_password" type="password" autocomplete="current-password" ' +
+    'onkeydown="if(event.key===\'Enter\')doLogin(el(\'btnLogin\'))">' +
+    '<div class="actions"><button class="btn" id="btnLogin" onclick="doLogin(this)">Login</button>' +
+    '<button class="btn secondary" onclick="renderPublic(state.publicMode);loadPublicVehicles()">Kembali ke form</button></div>' +
+    '</div></div>';
+}
+
+function showAuthError(e) {
+  if (adaEl('authError')) el('authError').innerHTML = '<div class="error">' + esc(friendlyError(e)) + '</div>';
+}
+
+async function doLogin(btn) {
+  var restore = setBusy(btn, 'Memeriksa…');
+  try {
+    var res = await callTimeout(30000, 'login', [{
+      username: el('li_username').value, password: el('li_password').value
+    }]);
+    saveSession(res);
+    if (!state.bootstrapped) await loadBootstrap();
+    renderApp('beranda');
+  } catch (e) { restore(); showAuthError(e); }
+}
+
+function saveSession(res) {
+  res = requireObject(res, 'Login belum berhasil. Silakan coba lagi.');
+  if (!res.token || !res.user) throw new Error('Login belum berhasil. Silakan coba lagi.');
+  state.token = res.token; state.user = res.user;
+  localStorage.setItem('espj_token', res.token);
+  if (res.bootstrap) applyBootstrap(res.bootstrap);
+}
+
+async function doLogout() {
+  try { await callTimeout(15000, 'logout', [state.token]); } catch (e) { /* tetap keluar lokal */ }
+  state.token = ''; state.user = null; state.bootstrapped = false;
+  state.selectedBidang = ''; state.detail = null;
+  localStorage.removeItem('espj_token');
+  state.module = '';
+  renderPublic('pilih');
+  loadPublicVehicles();
+}
+
+function shell(content) {
+  var nav;
+  if (state.user.peran === 'PEMOHON') {
+    nav = [['beranda', 'Beranda'], ['pengajuan', 'Pengajuan Saya']];
+  } else {
+    nav = [['beranda', 'Beranda'], ['pengajuan', 'Pengajuan'],
+      ['kartu-kendali', 'Kartu Kendali'], ['pengaturan', 'Pengaturan'],
+      ['modul', 'Ganti Modul']];
+  }
+  var active = state.view;
+  if (['buat', 'catatan'].indexOf(active) >= 0) active = 'pengajuan';
+  el('app').innerHTML =
+    '<div class="topbar"><div class="brand">E-SPJ' +
+    (state.module ? ' ' + (state.module === 'SERVICE' ? 'Service' : 'BBM') : '') + '<small>' +
+    esc(state.user.peran === 'PEMOHON' ? 'Pengajuan saya' : selectedAnggaranName()) + '</small>' +
+    '<div class="version-label">v' + APP_VERSION + '</div></div>' +
+    '<div class="userbox"><strong>' + esc(state.user.nama) + '</strong><br>' +
+    esc(roleLabel(state.user.peran)) +
+    (state.user.bidang_nama ? ' — ' + esc(state.user.bidang_nama) : '') +
+    ' &nbsp;<button class="btn small secondary" onclick="doLogout()">Keluar</button></div></div>' +
+    '<div class="nav">' + nav.map(function (n) {
+      return '<button class="' + (active === n[0] ? 'active' : '') +
+        '" onclick="renderApp(\'' + n[0] + '\')">' + n[1] + '</button>';
+    }).join('') + '</div>' +
+    '<div class="wrap">' + content + '</div>';
+}
+
+function pilihAnggaran(id) {
+  state.selectedBidang = id;
+  state.filters = {}; state.kkFilters = null; state.rekapFilters = null;
+  state.catatanFilters = null;
+  renderApp('beranda');
+}
+function gantiAnggaran() {
+  state.selectedBidang = '';
+  renderApp('beranda');
+}
+
+async function renderApp(view) {
+  if (view === 'kelola' || view === 'pptk') view = 'pengaturan';
+  if (view === 'rekap' || view === 'kartu') { state.kkTab = view === 'rekap' ? 'rekap' : 'kartu-kerja'; view = 'kartu-kendali'; }
+  state.view = view;
+  if (view !== 'beranda') state.dashboardPrefetch = null;
+  if (!state.bootstrapped) {
+    shell('<div class="loading">Memuat…</div>');
+    try { await loadBootstrap(); } catch (e) {
+      shell('<div class="card"><div class="error">' + esc(friendlyError(e)) + '</div>' +
+        '<div class="actions"><button class="btn" onclick="renderApp(\'' + view + '\')">Coba Lagi</button></div></div>');
+      return;
+    }
+  }
+  if (isReviewer() && (!state.module || view === 'modul')) {
+    state.view = 'modul';
+    return viewModulePicker();
+  }
+  if (state.user.peran === 'ADMIN' && !state.selectedBidang && view !== 'beranda') {
+    view = 'beranda'; state.view = view;
+  }
+  shell('<div class="card"><div class="skeleton"></div><div class="skeleton short"></div>' +
+    '<p class="muted" style="text-align:center">Memuat…</p></div>');
+  try {
+    if (state.module === 'SERVICE') {
+      if (view === 'beranda') return await viewServiceDashboard();
+      if (view === 'pengajuan') return await viewServiceList();
+      if (view === 'kartu-kendali') return await viewServiceKartuKendali();
+      if (view === 'pengaturan') return await viewAdmin();
+    }
+    if (view === 'beranda') return await viewDashboard();
+    if (view === 'pengajuan') return await viewList();
+    if (view === 'buat') return viewForm(null);
+    if (view === 'catatan') return await viewCatatanHarian();
+    if (view === 'kartu-kendali') return await viewKartuKendali();
+    if (view === 'pengaturan') return await viewAdmin();
+  } catch (e) {
+    shell('<div class="card"><div class="error">' + esc(friendlyError(e)) + '</div>' +
+      '<div class="actions"><button class="btn" onclick="renderApp(\'' + view + '\')">Coba Lagi</button></div></div>');
+  }
+}
+
+async function viewDashboard() {
+  var scope = state.user.peran === 'ADMIN' ? state.selectedBidang : '';
+  var d = null;
+  var pre = state.dashboardPrefetch;
+  if (pre && Number(pre.tahun) === Number(state.tahun)) {
+    d = pre;
+    if (scope) {
+      var bidangScope = asArray(pre.bidang).filter(function (b) { return String(b.id) === String(scope); });
+      d = { tahun: pre.tahun, bidang_id: scope, bidang: bidangScope,
+        kantong: asArray(pre.kantong).filter(function (k) { return String(k.bidang_id) === String(scope); }),
+        counts: bidangScope.length && bidangScope[0].counts ? bidangScope[0].counts : pre.counts,
+        tampil_anggaran: pre.tampil_anggaran };
+    }
+  } else {
+    d = requireObject(await callTimeout(30000, 'getDashboard', [state.token, state.tahun, scope]),
+      'Beranda belum dapat dimuat. Tekan Coba Lagi.');
+  }
+  var years = [state.tahun - 1, state.tahun, state.tahun + 1].filter(function (y, i, a) {
+    return a.indexOf(y) === i;
+  }).map(function (y) {
+    return '<option value="' + y + '"' + (y === state.tahun ? ' selected' : '') + '>' + y + '</option>';
+  }).join('');
+  var yearBox = '<div style="max-width:180px"><label>Tahun</label>' +
+    '<select onchange="state.tahun=Number(this.value);renderApp(\'beranda\')">' + years + '</select></div>';
+
+  if (state.user.peran === 'ADMIN' && !state.selectedBidang) {
+    var cards = asArray(d.bidang).map(function (b) {
+      var sisa = asArray(b.kantong).reduce(function (sum, k) { return sum + (k.pagu_diatur ? k.sisa : 0); }, 0);
+      var menunggu = b.counts ? b.counts.DIAJUKAN : 0;
+      return '<button class="card budget-card" onclick="pilihAnggaran(\'' + esc(b.id) + '\')">' +
+        '<h2>' + esc(b.nama) + '</h2>' +
+        '<div class="muted">Sisa anggaran ' + d.tahun + '</div>' +
+        '<div class="money">' + fmtRp(sisa) + '</div>' +
+        asArray(b.kantong).map(function (k) {
+          return '<div class="muted">' + esc(k.kategori) + ': ' +
+            (k.pagu_diatur ? fmtRp(k.sisa) : 'pagu belum diatur') + '</div>';
+        }).join('') +
+        '<p><span class="badge DIAJUKAN">' + menunggu + ' menunggu diperiksa</span></p>' +
+        '<strong>Buka ' + esc(b.nama) + ' →</strong></button>';
+    }).join('');
+    shell('<div class="card"><h1>Pilih Anggaran</h1>' + yearBox + '</div>' +
+      (state.bidangTambahan
+        ? '<div class="notice">Ada ' + state.bidangTambahan + ' anggaran lama di luar BBM Rutin dan ' +
+          'BBM Trantibum. Data itu tidak dihapus, tetapi tidak tampil di aplikasi ini.</div>' : '') +
+      '<div class="budget-grid">' + cards + '</div>');
+    return;
+  }
+
+  var c = d.counts;
+  var pockets = '';
+  if (d.tampil_anggaran) {
+    pockets = (d.bidang || []).map(function (b) {
+      return '<div class="grid">' + b.kantong.map(function (k, i) {
+        var pct = Math.min(100, Math.max(0, k.persen));
+        return '<div class="card pocket' + (i === 1 ? ' solar' : '') + '">' +
+          '<div class="muted">' + esc(k.kategori) + '</div>' +
+          (k.pagu_diatur
+            ? '<div class="muted">Sisa anggaran</div><div class="money">' + fmtRp(k.sisa) + '</div>' +
+              '<div class="progress"><span style="width:' + pct + '%"></span></div>' +
+              '<dl class="kv"><dt>Pagu</dt><dd>' + fmtRp(k.pagu) + '</dd>' +
+              '<dt>Realisasi</dt><dd>' + fmtRp(k.realisasi) + '</dd>' +
+              '<dt>Menunggu</dt><dd>' + fmtRp(k.menunggu) + '</dd>' +
+              '<dt>Sisa tersedia</dt><dd>' + fmtRp(k.sisa_tersedia) + '</dd></dl>'
+            : '<div class="notice">Pagu belum diatur. Buka Pengaturan → Anggaran.</div>') +
+          '</div>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+  shell(
+    '<div class="card"><h1>Beranda</h1>' +
+    '<p>' + anggaranHeaderHtml() + '</p>' + yearBox +
+    '<div class="actions"><button class="btn" onclick="renderApp(\'buat\')">Buat Pengajuan</button>' +
+    '<button class="btn secondary" onclick="renderApp(\'catatan\')">Catatan Harian</button>' +
+    '<button class="btn secondary" onclick="renderApp(\'pengajuan\')">Lihat Pengajuan</button></div></div>' +
+    pockets +
+    '<div class="card"><h2>Pengajuan ' + d.tahun + '</h2><div class="grid3">' +
+    '<div><div class="muted">Menunggu diperiksa</div><div class="money">' + c.DIAJUKAN + '</div></div>' +
+    '<div><div class="muted">Perlu perbaikan</div><div class="money">' + c.PERLU_PERBAIKAN + '</div></div>' +
+    '<div><div class="muted">Disetujui / sudah SPJ</div><div class="money">' + (c.DISETUJUI + c.SUDAH_SPJ) + '</div></div>' +
+    '</div></div>'
+  );
+}
+
+/* ---------------- Daftar dan detail pengajuan ---------------- */
+
+function vehicleOptions(selectedId, onlyActive) {
+  return state.vehicles
+    .filter(function (v) {
+      var scopeOk = !state.user || !isReviewer() || !state.selectedBidang ||
+        v.bidang_id === state.selectedBidang || v.id === selectedId;
+      return scopeOk && (!onlyActive || v.aktif || v.id === selectedId);
+    })
+    .map(function (v) {
+      return '<option value="' + esc(v.id) + '"' + (v.id === selectedId ? ' selected' : '') + '>' +
+        esc(v.plat) + ' — ' + esc(v.merk_type) + ' [' + esc(kendaraanBidangLabel(v)) + ']' +
+        (v.aktif ? '' : ' (nonaktif)') + '</option>';
+    }).join('');
+}
+
+async function viewList() {
+  var f = state.filters || {};
+  f.bidang_id = state.user.peran === 'ADMIN' ? state.selectedBidang : '';
+  shell(
+    '<div class="card"><h1>' + (state.user.peran === 'PEMOHON' ? 'Pengajuan Saya' : 'Pengajuan') + '</h1>' +
+    '<p>' + anggaranHeaderHtml() + '</p>' +
+    '<div class="actions" style="margin:0 0 14px">' +
+    '<button class="btn" onclick="renderApp(\'buat\')">Buat Pengajuan</button>' +
+    '<button class="btn secondary" onclick="renderApp(\'catatan\')">Catatan Harian</button></div>' +
+    '<div class="filters" style="grid-template-columns:1fr 1fr">' +
+    '<div><label>Status</label><select id="f_status"><option value="">Semua status</option>' +
+    ['DIAJUKAN','PERLU_PERBAIKAN','DISETUJUI','SUDAH_SPJ','DITOLAK'].map(function (st) {
+      return '<option value="' + st + '"' + (f.status === st ? ' selected' : '') + '>' + statusLabel(st) + '</option>';
+    }).join('') + '</select></div>' +
+    '<div><label>Cari plat / driver</label><input id="f_cari" value="' + esc(f.cari || '') + '"></div>' +
+    '</div><div class="actions"><button class="btn" onclick="applyFilters()">Tampilkan</button></div></div>' +
+    '<div class="card" id="listBox"><div class="loading">Memuat pengajuan…</div></div>'
+  );
+  try {
+    var rows = requireArray(await callTimeout(30000, 'listSubmissions', [state.token, f]),
+      'Data pengajuan belum dapat dimuat. Tekan Coba Lagi.');
+    if (!rows.length) {
+      el('listBox').innerHTML = '<p class="muted">Belum ada pengajuan.</p>';
+      return;
+    }
+    el('listBox').innerHTML = '<div class="tablewrap"><table><thead><tr>' +
+      '<th>Tanggal</th><th>Kendaraan</th><th>Driver</th><th>BBM</th><th>Liter</th><th>Nominal</th><th>Status</th><th></th>' +
+      '</tr></thead><tbody>' + rows.map(function (p) {
+        return '<tr><td>' + fmtTanggal(p.tanggal) + '</td><td><strong>' + esc(p.plat) + '</strong></td>' +
+          '<td>' + esc(p.sopir) + '</td><td>' + esc(p.jenis_bbm) + '</td><td>' + fmtNum(p.liter) + '</td>' +
+          '<td>' + fmtRp(p.nominal) + '</td><td><span class="badge ' + esc(p.status) + '">' +
+          esc(statusLabel(p.status)) + '</span></td>' +
+          '<td><button class="btn small" onclick="viewDetail(\'' + esc(p.id) + '\')">Lihat</button></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  } catch (e) {
+    el('listBox').innerHTML = '<div class="error">' + esc(friendlyError(e)) + '</div>' +
+      '<div class="actions"><button class="btn" onclick="renderApp(\'pengajuan\')">Coba Lagi</button></div>';
+  }
+}
+
+function applyFilters() {
+  state.filters = { status: el('f_status').value, cari: el('f_cari').value };
+  renderApp('pengajuan');
+}
+
+async function viewDetail(id) {
+  state.view = 'pengajuan';
+  shell('<div class="loading">Memuat detail…</div>');
+  try {
+    var p = requireObject(await callTimeout(30000, 'getSubmission', [state.token, id]),
+      'Detail pengajuan belum dapat dimuat. Tekan Coba Lagi.');
+    state.detail = p;
+    state.pptk = asArray(p.pptk_options);
+    var mine = p.pemohon_id === state.user.id;
+    var canEdit = mine && ['DIAJUKAN', 'PERLU_PERBAIKAN'].indexOf(p.status) >= 0;
+    var canDecide = isReviewer() && p.status === 'DIAJUKAN';
+    var canPrint = isReviewer() && ['DISETUJUI', 'SUDAH_SPJ'].indexOf(p.status) >= 0;
+
+    var actions = '<button class="btn secondary" onclick="renderApp(\'pengajuan\')">Kembali</button>';
+    if (canEdit) actions += '<button class="btn" onclick="editSubmission()">Ubah pengajuan</button>';
+    if (canPrint) actions += '<button class="btn info" onclick="printPackage(\'' + esc(p.id) + '\',this)">Cetak Paket SPJ</button>';
+    if (isReviewer() && p.status === 'DISETUJUI') {
+      actions += '<button class="btn" onclick="doMarkSpj(\'' + esc(p.id) + '\',this)">Tandai sudah SPJ</button>';
+    }
+
+    var decideBox = '';
+    if (canDecide) {
+      var pptkAktif = state.pptk.filter(function (r) { return r.aktif; });
+      decideBox = '<div class="card"><h2>Pemeriksaan</h2>' +
+        '<label>PPTK</label><select id="decide_pptk">' +
+        (pptkAktif.length
+          ? pptkAktif.map(function (r) {
+              return '<option value="' + esc(r.id) + '"' +
+                (r.id === p.pptk_default_id ? ' selected' : '') + '>' + esc(r.nama) +
+                (r.pangkat ? ' — ' + esc(r.pangkat) : '') + '</option>';
+            }).join('')
+          : '<option value="">PPTK belum diatur</option>') +
+        '</select>' +
+        (pptkAktif.length ? '' :
+          '<div class="actions" style="margin-top:8px"><button class="btn small secondary" ' +
+          'onclick="renderApp(\'pengaturan\')">Atur PPTK</button></div>') +
+        '<label>Catatan pemeriksa (wajib bila minta perbaikan/menolak)</label>' +
+        '<textarea id="decide_note" placeholder="Tulis catatan bila ada"></textarea>' +
+        '<div class="actions">' +
+        '<button class="btn" onclick="doDecide(\'DISETUJUI\',this)">Setujui</button>' +
+        '<button class="btn warn" onclick="doDecide(\'PERLU_PERBAIKAN\',this)">Minta perbaikan</button>' +
+        '<button class="btn danger" onclick="doDecide(\'DITOLAK\',this)">Tolak</button></div></div>';
+    }
+
+    shell(
+      '<div class="card"><h1>Detail Pengajuan</h1>' +
+      '<p><span class="badge ' + esc(p.status) + '">' + esc(statusLabel(p.status)) + '</span></p>' +
+      (p.catatan_pemeriksa ? '<div class="notice"><strong>Catatan pemeriksa:</strong> ' + esc(p.catatan_pemeriksa) + '</div>' : '') +
+      '<dl class="kv">' +
+      '<dt>Tanggal pengisian</dt><dd>' + fmtTanggal(p.tanggal) + '</dd>' +
+      '<dt>Kendaraan</dt><dd>' + esc(p.plat) +
+      (p.jenis_kendaraan ? ' (' + esc(p.jenis_kendaraan) + ')' : '') + '</dd>' +
+      '<dt>Anggaran / bidang</dt><dd>' + esc(p.bidang_nama || 'Belum ditetapkan') + '</dd>' +
+      (p.unit_bidang ? '<dt>Unit</dt><dd>' + esc(p.unit_bidang) + '</dd>' : '') +
+      (p.pptk_nama ? '<dt>PPTK</dt><dd>' + esc(p.pptk_nama) +
+        (p.pptk_pangkat ? ' — ' + esc(p.pptk_pangkat) : '') + '</dd>' : '') +
+      (p.nomor_po ? '<dt>Nomor PO</dt><dd>' + esc(p.nomor_po) + '</dd>' : '') +
+      '<dt>Pemegang</dt><dd>' + esc(p.pemegang) + '</dd>' +
+      '<dt>Sopir pengisi</dt><dd>' + esc(p.sopir) + '</dd>' +
+      '<dt>Pemohon</dt><dd>' + esc(p.pemohon_nama) + '</dd>' +
+      '<dt>Jenis BBM</dt><dd>' + esc(p.jenis_bbm) + ' (' + esc(p.kategori) + ')</dd>' +
+      '<dt>Liter</dt><dd>' + fmtNum(p.liter) + ' liter</dd>' +
+      '<dt>Nominal nota</dt><dd>' + fmtRp(p.nominal) + '</dd>' +
+      '<dt>Harga per liter</dt><dd>' + fmtRp(p.harga_per_liter) + '</dd>' +
+      '<dt>KM awal / akhir</dt><dd>' + fmtNum(p.km_awal) + ' / ' + fmtNum(p.km_akhir) +
+      ' (jumlah ' + fmtNum(p.jumlah_km) + ' km)</dd>' +
+      '<dt>Jenis kegiatan / aktivitas</dt><dd>' + esc(p.aktivitas) + '</dd>' +
+      '<dt>SPBU / keterangan</dt><dd>' + esc(p.spbu_keterangan || '-') + '</dd>' +
+      (p.pemeriksa_nama ? '<dt>Pemeriksa</dt><dd>' + esc(p.pemeriksa_nama) + ' — ' + esc(p.waktu_keputusan) + '</dd>' : '') +
+      (p.waktu_spj ? '<dt>Sudah SPJ</dt><dd>' + esc(p.waktu_spj) + ' oleh ' + esc(p.spj_oleh) + '</dd>' : '') +
+      '</dl><div class="actions">' + actions + '</div></div>' +
+      (state.user.peran === 'ADMIN' && p.perlu_atur_bidang
+        ? '<div class="card"><h2>Tetapkan Bidang Pengajuan Lama</h2>' +
+          '<p class="muted">Pengajuan lama ini belum ber-bidang sehingga belum masuk kartu kendali. ' +
+          'Pilih bidang sesuai kendaraannya.</p><div class="filters">' +
+          '<div><label>Anggaran</label><select id="assign_bidang">' + bidangOptions('') + '</select></div></div>' +
+          '<div class="actions"><button class="btn" onclick="doAssignBidang(this)">Tetapkan Anggaran</button></div></div>'
+        : '') +
+      decideBox +
+      '<div class="card"><h2>Lampiran</h2>' +
+      (Number(p.jumlah_foto) > 0
+        ? '<div class="photo-grid">' +
+          Array.from({ length: Number(p.jumlah_foto) }, function (_, i) {
+            return '<div class="photo-box"><strong>Foto ' + (i + 1) + '</strong>' +
+              '<div id="photoLampiran' + i + '" class="loading">Memuat foto…</div></div>';
+          }).join('') + '</div>'
+        : '<p class="muted">Tidak ada foto lampiran.</p>') +
+      '</div>'
+    );
+
+    for (var li = 0; li < Number(p.jumlah_foto || 0); li++) {
+      await loadDetailPhoto('photoLampiran' + li, li, 'Foto ' + (li + 1));
+    }
+  } catch (e) {
+    shell('<div class="card"><div class="error">' + esc(friendlyError(e)) + '</div>' +
+      '<div class="actions"><button class="btn secondary" onclick="renderApp(\'pengajuan\')">Kembali</button></div></div>');
+  }
+}
+
+async function loadDetailPhoto(elementId, index, label) {
+  var box = el(elementId);
+  if (!box || !state.detail) return;
+  box.innerHTML = '<div class="loading">Memuat foto…</div>';
+  try {
+    var foto = await callTimeout(30000, 'getPhoto', [state.token, state.detail.id, index]);
+    box.innerHTML = foto
+      ? '<img alt="' + esc(label) + '" src="' + foto + '">'
+      : 'Foto tidak tersedia.';
+  } catch (e) {
+    box.innerHTML = '<div class="photo-error">Foto gagal dimuat.</div>' +
+      '<div class="actions"><button class="btn small secondary" onclick="loadDetailPhoto(\'' +
+      elementId + '\',' + index + ',\'' + label + '\')">Muat Ulang Foto</button></div>';
+  }
+}
+async function doDecide(keputusan, btn) {
+  var restore = setBusy(btn, 'Menyimpan…');
+  try {
+    var note = el('decide_note').value;
+    if (keputusan !== 'DISETUJUI' && !note.trim()) {
+      restore();
+      toast('Catatan wajib diisi untuk perbaikan atau penolakan.'); return;
+    }
+    if (!await confirmDialog('Keputusan yang akan disimpan: ' + statusLabel(keputusan) + '. Lanjutkan?', 'Ya, ' + statusLabel(keputusan))) { restore(); return; }
+    await callTimeout(60000, 'decideSubmission', [state.token, state.detail.id, keputusan, note,
+      adaEl('decide_pptk') ? el('decide_pptk').value : '']);
+    toast('Keputusan tersimpan.');
+    viewDetail(state.detail.id);
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+async function doAssignBidang(btn) {
+  var restore = setBusy(btn, 'Menyimpan…');
+  try {
+    await callTimeout(30000, 'assignSubmissionBidang',
+      [state.token, state.detail.id, el('assign_bidang').value]);
+    toast('Anggaran pengajuan ditetapkan.');
+    viewDetail(state.detail.id);
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+async function doMarkSpj(id, btn) {
+  if (!await confirmDialog('Tandai pengajuan ini sudah SPJ? Paket tetap bisa dicetak ulang.', 'Ya, tandai SPJ')) return;
+  var restore = setBusy(btn, 'Menyimpan…');
+  try {
+    await callTimeout(30000, 'markSpj', [state.token, id]);
+    toast('Pengajuan ditandai sudah SPJ.');
+    viewDetail(id);
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+function editSubmission() {
+  viewForm(state.detail);
+}
+
+/* ---------------- Form publik tanpa login ---------------- */
+
+function publicVehicleOptions(selectedId) {
+  return (state.publicVehicles || []).map(function (v) {
+    return '<option value="' + esc(v.id) + '"' + (v.id === selectedId ? ' selected' : '') + '>' +
+      esc(v.plat) + ' — ' + esc(v.merk_type) + ' [' + esc(v.bidang_nama) + ']</option>';
+  }).join('');
+}
+
+function renderPublic(mode) {
+  state.publicMode = mode || 'pilih';
+  state.view = 'publik';
+  var segmented = '<div class="segmented">' +
+    '<button class="' + (state.publicMode === 'pilih' ? 'active' : '') +
+    '" onclick="renderPublic(\'pilih\')">Pilihan</button>' +
+    '<button class="' + (state.publicMode === 'pengajuan' ? 'active' : '') +
+    '" onclick="state.revision=null;renderPublic(\'pengajuan\')">Isi BBM</button>' +
+    '<button class="' + (state.publicMode === 'service' ? 'active' : '') +
+    '" onclick="state.revisionService=null;renderPublic(\'service\')">Service</button>' +
+    '<button class="' + (state.publicMode === 'catatan' ? 'active' : '') +
+    '" onclick="renderPublic(\'catatan\')">Catatan Harian</button></div>';
+  var body = '';
+  if (!state.publicAktif) {
+    body = '<div class="notice">Form pengajuan sedang ditutup. Hubungi admin atau pemeriksa bidang.</div>';
+  } else if (state.publicMode === 'pilih') {
+    body = publicPilihHtml();
+  } else if (state.publicMode === 'catatan') {
+    body = publicCatatanHtml();
+  } else if (state.publicMode === 'perbaiki') {
+    body = publicRevisionLookupHtml();
+  } else if (state.publicMode === 'service') {
+    body = publicServiceHtml(state.revisionService || {});
+  } else {
+    body = publicPengajuanHtml(state.revision || {});
+  }
+  var judul = {
+    pilih: 'Pengajuan SPJ Kendaraan',
+    pengajuan: 'Pengajuan Pencairan BBM',
+    service: 'Pengajuan Service Kendaraan',
+    catatan: 'Catatan Harian Kendaraan',
+    perbaiki: 'Perbaiki Pengajuan'
+  }[state.publicMode] || 'Pengajuan SPJ Kendaraan';
+  el('app').innerHTML = publicHeaderHtml() +
+    '<div class="wrap"><div class="card">' +
+    '<h1>' + judul + '</h1>' +
+    segmented + body +
+    (state.publicMode === 'pengajuan' || state.publicMode === 'service'
+      ? '<p class="muted"><a href="#" onclick="renderPublic(\'perbaiki\');return false">Perbaiki pengajuan</a> ' +
+        'bila pemeriksa meminta perbaikan.</p>' : '') +
+    '</div></div>';
+  if (state.publicMode === 'pengajuan' && state.publicAktif) {
+    updatePublicCalc();
+    updatePublicVehicleBudget();
+  }
+  if (state.publicMode === 'service' && state.publicAktif) {
+    updateServiceTotal();
+    updatePublicVehicleBudget();
+  }
+  if (state.publicMode === 'catatan' && state.publicAktif) updatePublicCatatanKm();
+}
+
+function publicVehicleBoxHtml(selectedId) {
+  if (state.publicVehicles === null) {
+    return '<div id="publicVehicleBox"><div class="loading">Memuat daftar kendaraan…</div></div>';
+  }
+  if (state.publicError) {
+    return '<div id="publicVehicleBox"><div class="error">Daftar kendaraan gagal dimuat.</div>' +
+      '<div class="actions"><button class="btn" onclick="loadPublicVehicles(true)">Coba Lagi</button></div></div>';
+  }
+  if (!state.publicVehicles.length) {
+    return '<div id="publicVehicleBox"><div class="notice">Belum ada kendaraan aktif. Hubungi admin.</div></div>';
+  }
+  return '<div id="publicVehicleBox"><label>Kendaraan</label>' +
+    '<select id="pub_kendaraan" onchange="updatePublicVehicleBudget()">' +
+    publicVehicleOptions(selectedId || '') + '</select>' +
+    '<div id="pub_anggaran" class="notice" style="margin-top:8px"></div></div>';
+}
+
+function publicPengajuanHtml(p) {
+  state.formPhotos = [];
+  var editing = !!state.revision;
+  return '<div id="publicError"></div>' +
+    (editing && p.catatan_pemeriksa
+      ? '<div class="notice"><strong>Catatan pemeriksa:</strong> ' + esc(p.catatan_pemeriksa) + '</div>' : '') +
+    '<div class="honeypot"><label>Website</label><input id="pub_website" tabindex="-1" autocomplete="off"></div>' +
+    '<div class="grid">' +
+    '<div><label>Tanggal pengisian</label><input id="pub_tanggal" type="date" value="' + esc(p.tanggal || todayInput()) + '"></div>' +
+    '<div>' + publicVehicleBoxHtml(p.kendaraan_id || '') + '</div>' +
+    '<div><label>Nama driver</label><input id="pub_sopir" value="' + esc(p.sopir || '') + '"></div>' +
+    '<div><label>Jenis BBM</label><select id="pub_jenis">' +
+    ['Pertamax','Pertalite','Solar','Dexlite'].map(function (j) {
+      return '<option' + (p.jenis_bbm === j ? ' selected' : '') + '>' + j + '</option>';
+    }).join('') + '</select></div>' +
+    '<div><label>Jumlah liter</label><input id="pub_liter" type="number" min="0" step="0.01" inputmode="decimal" value="' + esc(p.liter || '') + '" oninput="updatePublicCalc()"></div>' +
+    '<div><label>Nominal nota (Rp)</label><input id="pub_nominal" type="number" min="0" step="1" inputmode="numeric" value="' + esc(p.nominal || '') + '" oninput="updatePublicCalc()"></div>' +
+    '<div><label>Harga per liter</label><input id="pub_harga" readonly value="-"></div>' +
+    '<div><label>SPBU / keterangan</label><input id="pub_spbu" value="' + esc(p.spbu_keterangan || '') + '"></div>' +
+    '<div><label>KM awal</label><input id="pub_km_awal" type="number" min="0" step="0.1" inputmode="decimal" value="' + esc(p.km_awal == null ? '' : p.km_awal) + '" oninput="updatePublicCalc()"></div>' +
+    '<div><label>KM akhir</label><input id="pub_km_akhir" type="number" min="0" step="0.1" inputmode="decimal" value="' + esc(p.km_akhir == null ? '' : p.km_akhir) + '" oninput="updatePublicCalc()"></div>' +
+    '<div><label>Jumlah KM</label><input id="pub_jumlah_km" readonly value="-"></div>' +
+    '</div>' +
+    '<label>Jenis kegiatan / aktivitas</label><textarea id="pub_aktivitas">' + esc(p.aktivitas || '') + '</textarea>' +
+    photoLampiranField(editing) +
+    '<div class="actions"><button class="btn" id="btnPublicKirim" onclick="submitPublicPengajuan(this)">' +
+    (editing ? 'Kirim Perbaikan' : 'Kirim Pengajuan') + '</button></div>';
+}
+
+function publicCatatanHtml() {
+  return '<div id="publicError"></div>' +
+    '<div class="honeypot"><label>Website</label><input id="pub_website" tabindex="-1" autocomplete="off"></div>' +
+    '<div class="grid">' +
+    '<div><label>Tanggal</label><input id="pubc_tanggal" type="date" value="' + todayInput() + '"></div>' +
+    '<div>' + publicVehicleBoxHtml('') + '</div>' +
+    '<div><label>Nama pencatat</label><input id="pubc_nama"></div>' +
+    '<div><label>Keterangan</label><input id="pubc_keterangan"></div>' +
+    '<div><label>KM awal</label><input id="pubc_km_awal" type="number" min="0" step="0.1" inputmode="decimal" oninput="updatePublicCatatanKm()"></div>' +
+    '<div><label>KM akhir</label><input id="pubc_km_akhir" type="number" min="0" step="0.1" inputmode="decimal" oninput="updatePublicCatatanKm()"></div>' +
+    '<div><label>Jumlah KM</label><input id="pubc_jumlah_km" readonly value="-"></div>' +
+    '</div><label>Aktivitas</label><textarea id="pubc_aktivitas"></textarea>' +
+    '<div class="actions"><button class="btn" onclick="submitPublicCatatan(this)">Kirim Catatan</button></div>';
+}
+
+function publicRevisionLookupHtml() {
+  return '<div id="publicError"></div>' +
+    '<p class="muted">Masukkan kode tanda terima dan nomor polisi kendaraan.</p>' +
+    '<label>Kode tanda terima</label><input id="rev_kode" placeholder="BBM-XXXX-XXXX atau SVC-XXXX-XXXX" autocomplete="off">' +
+    '<label>Nomor polisi</label><input id="rev_plat" autocomplete="off">' +
+    '<div class="actions"><button class="btn" onclick="loadPublicRevision(this)">Buka Pengajuan</button>' +
+    '<button class="btn secondary" onclick="renderPublic(\'pilih\')">Kembali</button></div>';
+}
+
+async function loadPublicVehicles(force) {
+  if (state.publicVehicles !== null && !force && !state.publicError) return;
+  state.publicError = '';
+  var box = el('publicVehicleBox');
+  if (box) box.innerHTML = '<div class="loading">Memuat daftar kendaraan…</div>';
+  try {
+    var d = requireObject(await callTimeout(30000, 'getPublicFormData', []),
+      'Daftar kendaraan belum dapat dimuat. Tekan Coba Lagi.');
+    state.publicAktif = d.aktif !== false;
+    state.sudahSetup = d.sudah_setup !== false;
+    state.publicVehicles = asArray(d.kendaraan);
+    if (!state.user) updatePublicVehicleBox();
+  } catch (e) {
+    state.publicVehicles = [];
+    state.publicError = friendlyError(e, 'Daftar kendaraan belum dapat dimuat. Tekan Coba Lagi.');
+    if (!state.user) updatePublicVehicleBox();
+  }
+}
+
+function updatePublicVehicleBox() {
+  var box = el('publicVehicleBox');
+  if (!box) {
+    if (!state.publicAktif) renderPublic(state.publicMode);
+    return;
+  }
+  var selected = adaEl('pub_kendaraan') ? el('pub_kendaraan').value :
+    (state.revision ? state.revision.kendaraan_id : '');
+  box.outerHTML = publicVehicleBoxHtml(selected);
+  updatePublicVehicleBudget();
+}
+function updatePublicVehicleBudget() {
+  var select = el('pub_kendaraan'), box = el('pub_anggaran');
+  if (!select || !box) return;
+  var v = (state.publicVehicles || []).filter(function (x) { return x.id === select.value; })[0];
+  box.innerHTML = v ? 'Anggaran: <strong>' + esc(v.bidang_nama) + '</strong>' : '';
+}
+function updatePublicCalc() {
+  if (!adaEl('pub_liter')) return;
+  var liter = Number(el('pub_liter').value), nominal = Number(el('pub_nominal').value);
+  el('pub_harga').value = liter > 0 && nominal > 0 ? fmtRp(nominal / liter) + '/liter' : '-';
+  var a = el('pub_km_awal').value, b = el('pub_km_akhir').value;
+  el('pub_jumlah_km').value = a !== '' && b !== '' ? fmtNum(Number(b) - Number(a)) + ' km' : '-';
+}
+function updatePublicCatatanKm() {
+  if (!adaEl('pubc_km_awal')) return;
+  var a = el('pubc_km_awal').value, b = el('pubc_km_akhir').value;
+  el('pubc_jumlah_km').value = a !== '' && b !== '' ? fmtNum(Number(b) - Number(a)) + ' km' : '-';
+}
+
+async function submitPublicPengajuan(btn) {
+  var restore = setBusy(btn, 'Mengirim…');
+  try {
+    if (!adaEl('pub_kendaraan')) throw new Error('Daftar kendaraan belum termuat. Tekan Coba Lagi pada bagian kendaraan.');
+    var payload = {
+      tanggal: el('pub_tanggal').value,
+      kendaraan_id: el('pub_kendaraan').value,
+      sopir: el('pub_sopir').value,
+      jenis_bbm: el('pub_jenis').value,
+      liter: Number(el('pub_liter').value),
+      nominal: Number(el('pub_nominal').value),
+      km_awal: Number(el('pub_km_awal').value),
+      km_akhir: Number(el('pub_km_akhir').value),
+      aktivitas: el('pub_aktivitas').value,
+      spbu_keterangan: el('pub_spbu').value,
+      website: adaEl('pub_website') ? el('pub_website').value : '',
+      client_id: clientId(),
+      foto_lampiran: photoPayloads()
+    };
+    validatePhotoSelection(!!state.revision);
+    if (state.revision) {
+      var fixed = requireObject(await callTimeout(90000, 'submitPublicRevision',
+        [state.revisionCode, state.revisionPlat, payload]),
+        'Perbaikan belum dapat dipastikan terkirim. Periksa koneksi lalu coba lagi.');
+      state.revision = null;
+      renderPublicReceipt({
+        judul: 'Perbaikan terkirim',
+        pesan: 'Pengajuan ' + fixed.plat + ' masuk kembali ke pemeriksa ' + fixed.bidang_nama + '.',
+        kode: state.revisionCode
+      });
+    } else {
+      var receipt = requireObject(await callTimeout(90000, 'submitPublicSubmission', [payload]),
+        'Pengajuan belum dapat dipastikan terkirim. Periksa koneksi lalu coba lagi.');
+      renderPublicReceipt({
+        judul: 'Pengajuan terkirim',
+        pesan: 'Pengajuan ' + receipt.plat + ' masuk ke pemeriksa ' + receipt.bidang_nama +
+          '. Simpan kode ini bila pemeriksa meminta perbaikan.',
+        kode: receipt.kode_tanda_terima
+      });
+    }
+  } catch (e) {
+    restore();
+    el('publicError').innerHTML = '<div class="error">' + esc(friendlyError(e)) +
+      ' Isian dan foto tetap ada, silakan coba lagi.</div>';
+    window.scrollTo(0, 0);
+  }
+}
+
+async function submitPublicCatatan(btn) {
+  var restore = setBusy(btn, 'Mengirim…');
+  try {
+    if (!adaEl('pub_kendaraan')) throw new Error('Daftar kendaraan belum termuat. Tekan Coba Lagi pada bagian kendaraan.');
+    var saved = requireObject(await callTimeout(30000, 'submitPublicCatatanHarian', [{
+      tanggal: el('pubc_tanggal').value,
+      kendaraan_id: el('pub_kendaraan').value,
+      nama_pencatat: el('pubc_nama').value,
+      km_awal: Number(el('pubc_km_awal').value),
+      km_akhir: Number(el('pubc_km_akhir').value),
+      aktivitas: el('pubc_aktivitas').value,
+      keterangan: el('pubc_keterangan').value,
+      website: adaEl('pub_website') ? el('pub_website').value : '',
+      client_id: clientId()
+    }]), 'Catatan belum dapat dipastikan terkirim. Periksa koneksi lalu coba lagi.');
+    renderPublicReceipt({
+      judul: 'Catatan terkirim',
+      pesan: 'Catatan harian ' + saved.plat + ' tanggal ' + fmtTanggal(saved.tanggal) + ' tersimpan.',
+      kode: ''
+    });
+  } catch (e) {
+    restore();
+    el('publicError').innerHTML = '<div class="error">' + esc(friendlyError(e)) +
+      ' Isian tetap ada, silakan coba lagi.</div>';
+    window.scrollTo(0, 0);
+  }
+}
+
+async function loadPublicRevision(btn) {
+  var restore = setBusy(btn, 'Membuka…');
+  try {
+    state.revisionCode = el('rev_kode').value.trim();
+    state.revisionPlat = el('rev_plat').value.trim();
+    if (/^SVC/i.test(state.revisionCode)) {
+      state.revisionService = requireObject(await callTimeout(30000,
+        'getPublicRevisionService', [state.revisionCode, state.revisionPlat]),
+        'Pengajuan service belum dapat dibuka. Periksa kode dan nomor polisi lalu coba lagi.');
+      renderPublic('service');
+    } else {
+      state.revision = requireObject(await callTimeout(30000, 'getPublicRevision',
+        [state.revisionCode, state.revisionPlat]),
+        'Pengajuan belum dapat dibuka. Periksa kode dan nomor polisi lalu coba lagi.');
+      renderPublic('pengajuan');
+    }
+  } catch (e) {
+    restore();
+    el('publicError').innerHTML = '<div class="error">' + esc(friendlyError(e)) + '</div>';
+  }
+}
+
+function renderPublicReceipt(receipt) {
+  el('app').innerHTML = publicHeaderHtml() +
+    '<div class="wrap"><div class="card" style="text-align:center">' +
+    '<h1>' + esc(receipt.judul) + '</h1><p>' + esc(receipt.pesan) + '</p>' +
+    (receipt.kode ? '<div class="muted">Kode tanda terima</div>' +
+      '<div class="receipt-code">' + esc(receipt.kode) + '</div>' : '') +
+    '<div class="actions" style="justify-content:center">' +
+    '<button class="btn" onclick="state.revision=null;state.revisionService=null;renderPublic(\'pilih\')">Isi Pengajuan Lain</button>' +
+    '<button class="btn secondary" onclick="renderPublic(\'catatan\')">Catatan Harian</button></div>' +
+    '</div></div>';
+}
+
+/* ---------------- Form pengajuan ---------------- */
+
+function todayInput() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' +
+    String(d.getDate()).padStart(2, '0');
+}
+
+function photoLampiranField(editing) {
+  return '<h3>Foto Lampiran</h3><div class="photo-box">' +
+    '<p class="muted">' + (editing
+      ? 'Kosongkan bila foto lama tetap dipakai. Bila mengganti, pilih minimal 4 foto sekaligus (maksimal 8); foto baru menggantikan semua foto lama.'
+      : 'Pilih minimal 4 foto sekaligus (maksimal 8).') + '</p>' +
+    '<input type="file" accept="image/*" multiple onchange="onPhotos(this)">' +
+    '<div id="photoLampiranStatus" class="photo-count">Belum ada foto dipilih.</div>' +
+    '<div id="photoLampiranPreview"></div></div>';
+}
+function viewForm(editing) {
+  state.view = 'buat';
+  state.editing = editing || null;
+  state.formPhotos = [];
+  var p = editing || {};
+  var activeVehicles = state.vehicles.filter(function (v) {
+    var scopeOk = !isReviewer() || !state.selectedBidang || v.bidang_id === state.selectedBidang;
+    return scopeOk && ((v.aktif && v.bidang_id) || v.id === p.kendaraan_id);
+  });
+  if (!activeVehicles.length) {
+    shell('<div class="card"><h1>Buat Pengajuan</h1><div class="notice">' +
+      'Belum ada kendaraan aktif pada anggaran ini.</div></div>');
+    return;
+  }
+  shell(
+    '<div class="card"><h1>' + (editing ? 'Ubah Pengajuan' : 'Pengajuan Pencairan BBM') + '</h1>' +
+    '<p>' + anggaranHeaderHtml() + '</p><div id="formError"></div>' +
+    '<div class="grid">' +
+    '<div><label>Tanggal pengisian</label><input id="fm_tanggal" type="date" value="' + esc(p.tanggal || todayInput()) + '"></div>' +
+    '<div><label>Kendaraan</label><select id="fm_kendaraan" onchange="updateVehicleBudget()">' +
+    vehicleOptions(p.kendaraan_id || '', true) + '</select>' +
+    '<div id="fm_anggaran" class="notice" style="margin-top:8px"></div></div>' +
+    '<div><label>Sopir / pengisi BBM</label><input id="fm_sopir" value="' + esc(p.sopir || '') + '" placeholder="Nama yang mengisi BBM"></div>' +
+    '<div><label>Jenis BBM</label><select id="fm_jenis">' +
+    ['Pertamax','Pertalite','Solar','Dexlite'].map(function (j) {
+      return '<option' + (p.jenis_bbm === j ? ' selected' : '') + '>' + j + '</option>';
+    }).join('') + '</select></div>' +
+    '<div><label>Jumlah liter (sesuai nota)</label><input id="fm_liter" type="number" min="0" step="0.01" inputmode="decimal" value="' + esc(p.liter || '') + '" oninput="updateCalc()"></div>' +
+    '<div><label>Nominal nota (Rp)</label><input id="fm_nominal" type="number" min="0" step="1" inputmode="numeric" value="' + esc(p.nominal || '') + '" oninput="updateCalc()"></div>' +
+    '<div><label>Harga per liter (otomatis)</label><input id="fm_harga" readonly value="-"></div>' +
+    '<div><label>SPBU / keterangan</label><input id="fm_spbu" value="' + esc(p.spbu_keterangan || '') + '" placeholder="Contoh: SPBU ..."></div>' +
+    '<div><label>KM awal</label><input id="fm_km_awal" type="number" min="0" step="0.1" inputmode="decimal" value="' + esc(p.km_awal == null ? '' : p.km_awal) + '" oninput="updateCalc()"></div>' +
+    '<div><label>KM akhir</label><input id="fm_km_akhir" type="number" min="0" step="0.1" inputmode="decimal" value="' + esc(p.km_akhir == null ? '' : p.km_akhir) + '" oninput="updateCalc()"></div>' +
+    '<div><label>Jumlah KM (otomatis)</label><input id="fm_jumlah_km" readonly value="-"></div>' +
+    '</div>' +
+    '<label>Jenis kegiatan / aktivitas</label><textarea id="fm_aktivitas" placeholder="Contoh: Kegiatan operasional rutin">' + esc(p.aktivitas || '') + '</textarea>' +
+    photoLampiranField(!!editing) +
+    '<div class="actions"><button class="btn" id="btnKirim" onclick="submitForm()">' +
+    (editing ? 'Kirim ulang pengajuan' : 'Kirim pengajuan') + '</button>' +
+    '<button class="btn secondary" onclick="renderApp(\'pengajuan\')">Batal</button></div></div>'
+  );
+  updateCalc();
+  updateVehicleBudget();
+}
+
+function updateVehicleBudget() {
+  var select = el('fm_kendaraan');
+  var box = el('fm_anggaran');
+  if (!select || !box) return;
+  var v = state.vehicles.filter(function (x) { return x.id === select.value; })[0];
+  box.innerHTML = v
+    ? 'Anggaran: <strong>' + esc(kendaraanBidangLabel(v)) + '</strong>'
+    : '';
+}
+
+function updateCalc() {
+  var liter = Number(el('fm_liter').value), nominal = Number(el('fm_nominal').value);
+  el('fm_harga').value = liter > 0 && nominal > 0 ? fmtRp(nominal / liter) + '/liter' : '-';
+  var a = el('fm_km_awal').value, b = el('fm_km_akhir').value;
+  el('fm_jumlah_km').value = a !== '' && b !== '' ? fmtNum(Number(b) - Number(a)) + ' km' : '-';
+}
+
+function compressImage(file, maxDataUrlLength) {
+  return new Promise(function (resolve, reject) {
+    if (!file || !/^image\//.test(file.type)) return reject(new Error('Berkas harus berupa gambar.'));
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var max = 1280;
+        var scale = Math.min(1, max / Math.max(img.width, img.height));
+        var quality = 0.72;
+        var dataUrl = '';
+        for (var attempt = 0; attempt < 5; attempt++) {
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+          // Target sekitar 650 KB per foto; bila foto banyak, target
+          // diperkecil agar total kiriman tetap aman dan tidak lambat.
+          if (dataUrl.length < (maxDataUrlLength || 900000)) break;
+          quality = Math.max(0.45, quality - 0.09);
+          scale *= 0.82;
+        }
+        URL.revokeObjectURL(url);
+        resolve({ mime: 'image/jpeg', dataBase64: dataUrl.split(',')[1], preview: dataUrl });
+      } catch (e) { URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Gambar tidak dapat dibaca.')); };
+    img.src = url;
+  });
+}
+
+function renderPhotoSelection() {
+  var status = el('photoLampiranStatus');
+  var preview = el('photoLampiranPreview');
+  if (!status || !preview) return;
+  var jumlah = state.formPhotos.length;
+  status.textContent = jumlah === 0
+    ? 'Belum ada foto dipilih.'
+    : jumlah + ' foto dipilih.' + (jumlah < 4
+      ? ' Tambah minimal ' + (4 - jumlah) + ' foto lagi.'
+      : ' Sudah memenuhi minimal 4 foto.');
+  preview.innerHTML = jumlah
+    ? '<div class="photo-preview-grid">' + state.formPhotos.map(function (photo, i) {
+        return '<figure><img alt="Foto ' + (i + 1) + '" src="' + photo.preview + '">' +
+          '<figcaption>Foto ' + (i + 1) + '</figcaption></figure>';
+      }).join('') + '</div>'
+    : '';
+}
+
+async function onPhotos(input) {
+  var files = input && input.files ? Array.from(input.files) : [];
+  if (!files.length) return;
+  if (files.length > 8) {
+    toast('Foto lampiran maksimal 8 foto. Pilih ulang foto yang akan dikirim.');
+    input.value = '';
+    return;
+  }
+  var status = el('photoLampiranStatus');
+  try {
+    var target = Math.min(900000, Math.floor(4400000 / files.length));
+    var photos = [];
+    for (var i = 0; i < files.length; i++) {
+      if (status) status.textContent = 'Mengompres foto ' + (i + 1) + ' dari ' + files.length + '…';
+      photos.push(await compressImage(files[i], target));
+    }
+    state.formPhotos = photos;
+    renderPhotoSelection();
+  } catch (e) {
+    renderPhotoSelection();
+    toast(friendlyError(e));
+  }
+}
+
+function photoPayloads() {
+  return state.formPhotos.map(function (photo) {
+    return { mime: photo.mime, dataBase64: photo.dataBase64 };
+  });
+}
+
+function totalPhotoChars(payload) {
+  return asArray(payload && payload.foto_lampiran).reduce(function (sum, photo) {
+    return sum + (photo && photo.dataBase64 ? photo.dataBase64.length : 0);
+  }, 0);
+}
+
+function validatePhotoSelection(editing) {
+  var jumlah = state.formPhotos.length;
+  if (!editing && jumlah < 4) {
+    throw new Error('Foto lampiran wajib minimal 4 foto. Sekarang baru ' + jumlah + ' foto.');
+  }
+  if (editing && jumlah > 0 && jumlah < 4) {
+    throw new Error('Bila mengganti foto, pilih minimal 4 foto sekaligus. ' +
+      'Kosongkan upload bila foto lama tetap dipakai.');
+  }
+  if (jumlah > 8) throw new Error('Foto lampiran maksimal 8 foto.');
+  if (totalPhotoChars({ foto_lampiran: photoPayloads() }) > 4500000) {
+    throw new Error('Foto terlalu besar. Kurangi jumlah foto atau ambil ulang foto lalu coba lagi.');
+  }
+}
+async function submitForm() {
+  var btn = el('btnKirim');
+  var restore = setBusy(btn, 'Mengirim…');
+  try {
+    var payload = {
+      id: state.editing ? state.editing.id : '',
+      tanggal: el('fm_tanggal').value,
+      kendaraan_id: el('fm_kendaraan').value,
+      sopir: el('fm_sopir').value,
+      jenis_bbm: el('fm_jenis').value,
+      liter: Number(el('fm_liter').value),
+      nominal: Number(el('fm_nominal').value),
+      km_awal: Number(el('fm_km_awal').value),
+      km_akhir: Number(el('fm_km_akhir').value),
+      aktivitas: el('fm_aktivitas').value,
+      spbu_keterangan: el('fm_spbu').value,
+      foto_lampiran: photoPayloads()
+    };
+    validatePhotoSelection(!!state.editing);
+    var saved = await callTimeout(90000, 'saveSubmission', [state.token, payload]);
+    toast('Pengajuan terkirim.');
+    viewDetail(saved.id);
+  } catch (e) {
+    el('formError').innerHTML = '<div class="error">' + esc(friendlyError(e)) +
+      ' Isian dan foto tetap ada, silakan coba lagi.</div>';
+    restore();
+    window.scrollTo(0, 0);
+  }
+}
+
+async function viewCatatanHarian() {
+  var f = state.catatanFilters || {};
+  f.bidang_id = state.user.peran === 'ADMIN' ? state.selectedBidang : '';
+  var c = state.editingCatatan || {};
+  var activeVehicles = state.vehicles.filter(function (v) {
+    var scopeOk = !isReviewer() || !state.selectedBidang || v.bidang_id === state.selectedBidang;
+    return scopeOk && ((v.aktif && v.bidang_id) || v.id === c.kendaraan_id);
+  });
+  shell(
+    '<div class="card"><h1>Catatan Harian</h1><p>' + anggaranHeaderHtml() + '</p>' +
+    '<div id="catatanError"></div>' +
+    (activeVehicles.length
+      ? '<div class="grid">' +
+        '<div><label>Tanggal</label><input id="ch_tanggal" type="date" value="' + esc(c.tanggal || todayInput()) + '"></div>' +
+        '<div><label>Kendaraan</label><select id="ch_kendaraan">' + vehicleOptions(c.kendaraan_id || '', true) + '</select></div>' +
+        '<div><label>KM awal</label><input id="ch_km_awal" type="number" min="0" step="0.1" inputmode="decimal" value="' + esc(c.km_awal == null ? '' : c.km_awal) + '" oninput="updateCatatanKm()"></div>' +
+        '<div><label>KM akhir</label><input id="ch_km_akhir" type="number" min="0" step="0.1" inputmode="decimal" value="' + esc(c.km_akhir == null ? '' : c.km_akhir) + '" oninput="updateCatatanKm()"></div>' +
+        '<div><label>Jumlah KM</label><input id="ch_jumlah_km" readonly value="-"></div>' +
+        '<div><label>Keterangan</label><input id="ch_keterangan" value="' + esc(c.keterangan || '') + '"></div>' +
+        '</div>' +
+        '<label>Aktivitas</label><textarea id="ch_aktivitas">' + esc(c.aktivitas || '') + '</textarea>' +
+        '<div class="actions"><button class="btn" onclick="submitCatatan(this)">' +
+        (state.editingCatatan ? 'Simpan Perubahan' : 'Simpan Catatan') + '</button>' +
+        (state.editingCatatan
+          ? '<button class="btn secondary" onclick="state.editingCatatan=null;renderApp(\'catatan\')">Batal</button>' : '') +
+        '</div>'
+      : '<div class="notice">Belum ada kendaraan aktif pada anggaran ini.</div>') +
+    '</div>' +
+    '<div class="card"><h2>Daftar Catatan</h2>' +
+    '<div class="filters" style="grid-template-columns:1fr 1fr">' +
+    '<div><label>Bulan</label><input id="chf_bulan" type="month" value="' + esc(f.bulan || '') + '"></div>' +
+    '<div><label>Cari plat / aktivitas</label><input id="chf_cari" value="' + esc(f.cari || '') + '"></div>' +
+    '</div><div class="actions"><button class="btn" onclick="applyCatatanFilters()">Tampilkan</button></div>' +
+    '<div id="catatanBox" style="margin-top:14px"><div class="loading">Memuat catatan…</div></div></div>'
+  );
+  if (activeVehicles.length) updateCatatanKm();
+  try {
+    var rows = requireArray(await callTimeout(30000, 'listCatatanHarian', [state.token, f]),
+      'Catatan harian belum dapat dimuat. Tekan Coba Lagi.');
+    state.catatan = rows;
+    if (!rows.length) {
+      el('catatanBox').innerHTML = '<p class="muted">Belum ada catatan.</p>';
+      return;
+    }
+    el('catatanBox').innerHTML = '<div class="tablewrap"><table><thead><tr>' +
+      '<th>Tanggal</th><th>Kendaraan</th><th>KM</th><th>Aktivitas</th><th>Pencatat</th><th></th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        var canEdit = r.pemohon_id === state.user.id || isReviewer();
+        return '<tr><td>' + fmtTanggal(r.tanggal) + '</td><td><strong>' + esc(r.plat) + '</strong></td>' +
+          '<td>' + fmtNum(r.km_awal) + ' → ' + fmtNum(r.km_akhir) + ' (' + fmtNum(r.jumlah_km) + ')</td>' +
+          '<td>' + esc(r.aktivitas) + '</td><td>' + esc(r.pemohon_nama) + '</td>' +
+          '<td>' + (canEdit
+            ? '<button class="btn small secondary" onclick="editCatatan(\'' + esc(r.id) + '\')">Ubah</button> ' +
+              '<button class="btn small danger" onclick="doDeleteCatatan(\'' + esc(r.id) + '\',this)">Hapus</button>'
+            : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  } catch (e) {
+    el('catatanBox').innerHTML = '<div class="error">' + esc(friendlyError(e)) + '</div>' +
+      '<div class="actions"><button class="btn" onclick="renderApp(\'catatan\')">Coba Lagi</button></div>';
+  }
+}
+
+function updateCatatanKm() {
+  var a = el('ch_km_awal').value, b = el('ch_km_akhir').value;
+  el('ch_jumlah_km').value = a !== '' && b !== '' ? fmtNum(Number(b) - Number(a)) + ' km' : '-';
+}
+
+function applyCatatanFilters() {
+  state.catatanFilters = { bulan: el('chf_bulan').value, cari: el('chf_cari').value };
+  renderApp('catatan');
+}
+
+async function submitCatatan(btn) {
+  var restore = setBusy(btn, 'Menyimpan…');
+  try {
+    await callTimeout(30000, 'saveCatatanHarian', [state.token, {
+      id: state.editingCatatan ? state.editingCatatan.id : '',
+      tanggal: el('ch_tanggal').value,
+      kendaraan_id: el('ch_kendaraan').value,
+      km_awal: Number(el('ch_km_awal').value),
+      km_akhir: Number(el('ch_km_akhir').value),
+      aktivitas: el('ch_aktivitas').value,
+      keterangan: el('ch_keterangan').value
+    }]);
+    state.editingCatatan = null;
+    toast('Catatan tersimpan.');
+    renderApp('catatan');
+  } catch (e) {
+    restore();
+    el('catatanError').innerHTML = '<div class="error">' + esc(friendlyError(e)) + '</div>';
+    window.scrollTo(0, 0);
+  }
+}
+
+function editCatatan(id) {
+  state.editingCatatan = (state.catatan || []).filter(function (c) { return c.id === id; })[0] || null;
+  renderApp('catatan');
+}
+
+async function doDeleteCatatan(id, btn) {
+  if (!await confirmDialog('Catatan harian ini akan dihapus permanen.', 'Ya, hapus', true)) return;
+  var restore = setBusy(btn, 'Menghapus…');
+  try {
+    await callTimeout(30000, 'deleteCatatanHarian', [state.token, id]);
+    if (state.editingCatatan && state.editingCatatan.id === id) state.editingCatatan = null;
+    toast('Catatan dihapus.');
+    renderApp('catatan');
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+/* ---------------- Kartu Kendali resmi ----------------
+   Tiga laporan ini meniru spreadsheet kartu kendali bidang keuangan.
+   Perhitungannya dilakukan server dari pengajuan DISETUJUI/SUDAH_SPJ.
+   Khusus ALLREPORT, Jumlah (Ltr) = Jumlah (Rp) / Harga Satuan acuan,
+   ditampilkan dibulatkan tanpa desimal, bukan liter nota. */
+
+function kkDefaultFilters() {
+  var now = new Date();
+  return {
+    laporan: 'HARIAN',
+    tahun: state.tahun || now.getFullYear(),
+    bulan: now.getMonth() + 1,
+    bulan_awal: 1,
+    bulan_akhir: 12,
+    kategori: 'PERTAMAX/PERTALITE',
+    bidang_id: state.selectedBidang || state.user.bidang_id || ''
+  };
+}
+
+function kkMonthOptions(selected) {
+  return BULAN.map(function (name, i) {
+    var value = i + 1;
+    return '<option value="' + value + '"' + (value === Number(selected) ? ' selected' : '') +
+      '>' + name + '</option>';
+  }).join('');
+}
+
+function readKkFiltersFromDom() {
+  var f = state.kkFilters || kkDefaultFilters();
+  if (adaEl('kk_laporan')) f.laporan = el('kk_laporan').value;
+  if (adaEl('kk_tahun')) f.tahun = Number(el('kk_tahun').value);
+  if (adaEl('kk_bulan')) f.bulan = Number(el('kk_bulan').value);
+  if (adaEl('kk_bulan_awal')) f.bulan_awal = Number(el('kk_bulan_awal').value);
+  if (adaEl('kk_bulan_akhir')) f.bulan_akhir = Number(el('kk_bulan_akhir').value);
+  if (adaEl('kk_kategori')) f.kategori = el('kk_kategori').value;
+  f.bidang_id = state.selectedBidang || state.user.bidang_id || '';
+  state.kkFilters = f;
+  return f;
+}
+
+function changeKkLaporan() {
+  readKkFiltersFromDom();
+  renderApp('kartu-kendali');
+}
+
+function applyKartuKendali() {
+  readKkFiltersFromDom();
+  renderApp('kartu-kendali');
+}
+
+function kkTabsHtml() {
+  var tabs = [['laporan', 'Kartu Kendali'], ['rekap', 'Rekap Pengajuan'], ['kartu-kerja', 'Kartu Kerja']];
+  return '<div class="tabs">' + tabs.map(function (t) {
+    return '<button class="' + (state.kkTab === t[0] ? 'active' : '') +
+      '" onclick="state.kkTab=\'' + t[0] + '\';renderApp(\'kartu-kendali\')">' + t[1] + '</button>';
+  }).join('') + '</div>';
+}
+
+async function viewKartuKendali() {
+  if (state.kkTab === 'rekap') return viewRekap();
+  if (state.kkTab === 'kartu-kerja') return viewKartuKerja();
+  var f = state.kkFilters || kkDefaultFilters();
+  f.bidang_id = state.selectedBidang || state.user.bidang_id || '';
+  state.kkFilters = f;
+  var conditional = '';
+  if (f.laporan === 'HARIAN') {
+    conditional = '<div><label>Bulan</label><select id="kk_bulan">' +
+      kkMonthOptions(f.bulan) + '</select></div>';
+  } else if (f.laporan === 'ALLREPORT') {
+    conditional =
+      '<div><label>Bulan awal</label><select id="kk_bulan_awal">' +
+      kkMonthOptions(f.bulan_awal) + '</select></div>' +
+      '<div><label>S.d. bulan</label><select id="kk_bulan_akhir">' +
+      kkMonthOptions(f.bulan_akhir) + '</select></div>';
+  }
+  shell(
+    '<div class="card"><h1>Kartu Kendali</h1><p>' + anggaranHeaderHtml() + '</p>' +
+    kkTabsHtml() +
+    '<div class="filters">' +
+    '<div><label>Laporan</label><select id="kk_laporan" onchange="changeKkLaporan()">' +
+    '<option value="HARIAN"' + (f.laporan === 'HARIAN' ? ' selected' : '') + '>Rekapitulasi Harian (Per Bulan)</option>' +
+    '<option value="BULANAN"' + (f.laporan === 'BULANAN' ? ' selected' : '') + '>Rekapitulasi Tahunan</option>' +
+    '<option value="ALLREPORT"' + (f.laporan === 'ALLREPORT' ? ' selected' : '') + '>ALLREPORT</option>' +
+    '</select></div>' +
+    '<div><label>Tahun</label><input id="kk_tahun" type="number" min="2020" max="2100" value="' + esc(f.tahun) + '"></div>' +
+    conditional +
+    '<div><label>Jenis BBM</label><select id="kk_kategori">' +
+    ['PERTAMAX/PERTALITE', 'SOLAR/DEXLITE'].map(function (k) {
+      return '<option' + (f.kategori === k ? ' selected' : '') + '>' + k + '</option>';
+    }).join('') + '</select></div>' +
+    '</div>' +
+    '<div class="actions"><button class="btn" onclick="applyKartuKendali()">Tampilkan</button>' +
+    '<button class="btn info" onclick="printKartuKendali()">Cetak</button>' +
+    '<button class="btn secondary" onclick="downloadKartuKendaliExcel()">Unduh Excel</button></div></div>' +
+    '<div class="card" id="kkBox"><div class="loading">Memuat kartu kendali…</div></div>'
+  );
+  try {
+    var data;
+    try {
+      data = requireObject(await callTimeout(30000, 'getKartuKendali', [state.token, f]),
+        'Kartu Kendali belum dapat dimuat. Tekan Coba Lagi.');
+    } catch (e1) {
+      data = requireObject(await callTimeout(30000, 'getKartuKendali', [state.token, f]),
+        'Kartu Kendali belum dapat dimuat. Tekan Coba Lagi.');
+    }
+    data.kendaraan = asArray(data.kendaraan);
+    data.pengaturan = asObject(data.pengaturan);
+    state.kartuKendali = data;
+    el('kkBox').innerHTML = templateKartuKendali(data, false);
+  } catch (e) {
+    state.kartuKendali = null;
+    el('kkBox').innerHTML = '<div class="error">' + esc(friendlyError(e)) + '</div>' +
+      '<div class="actions"><button class="btn" onclick="renderApp(\'kartu-kendali\')">Coba Lagi</button></div>';
+  }
+}
+
+function fmtRpOrBlank(n) {
+  return Number(n) ? fmtRp(n) : '';
+}
+function fmtInt(n) {
+  return Math.round(Number(n) || 0).toLocaleString('id-ID');
+}
+function kkVehicleHead() {
+  return '<th>No.</th><th>No.Pol</th><th>MERK/Type</th><th>JENIS/MODEL</th><th>WARNA</th><th>PEMEGANG</th>';
+}
+function kkVehicleCells(v) {
+  return '<td class="center">' + esc(v.no) + '</td><td><strong>' + esc(v.plat) + '</strong></td>' +
+    '<td>' + esc(v.merk_type) + '</td><td>' + esc(v.jenis_model) + '</td>' +
+    '<td>' + esc(v.warna) + '</td><td>' + esc(v.pemegang) + '</td>';
+}
+function kkReportTitle(data) {
+  if (data.laporan === 'HARIAN') return 'REKAPITULASI HARIAN (PER BULAN)';
+  if (data.laporan === 'BULANAN') return 'REKAPITULASI TAHUNAN';
+  return 'ALLREPORT';
+}
+function kkReportMeta(data) {
+  var meta = '<span><strong>Anggaran:</strong> ' + esc(data.bidang_nama || '') + '</span>' +
+    '<span><strong>Tahun:</strong> ' + esc(data.tahun) + '</span>' +
+    '<span><strong>Jenis BBM:</strong> ' + esc(data.kategori) + '</span>';
+  if (data.laporan === 'HARIAN') {
+    meta += '<span><strong>Bulan:</strong> ' + esc(BULAN[data.bulan - 1]) + '</span>';
+  }
+  if (data.laporan === 'ALLREPORT') {
+    meta += '<span><strong>Periode:</strong> ' + esc(BULAN[data.bulan_awal - 1]) +
+      ' s.d. ' + esc(BULAN[data.bulan_akhir - 1]) + '</span>';
+  }
+  return meta;
+}
+
+function templateKartuKendali(data, forPrint) {
+  var s = data.pengaturan || {};
+  var subKegiatan = '';
+  if (s.sub_kegiatan_nama || s.sub_kegiatan_kode) {
+    subKegiatan = '<div>Sub Kegiatan : ' + esc(s.sub_kegiatan_kode || '') + ' ' + esc(s.sub_kegiatan_nama || '') + '</div>';
+  }
+  var head =
+    '<div class="kk-head">' +
+    '<div class="kk-title">MONITORING REALISASI ANGGARAN BELANJA BAHAN BAKAR MINYAK (BBM) KENDARAAN DINAS/OPERASIONAL</div>' +
+    subKegiatan +
+    (data.laporan === 'ALLREPORT' ? '' :
+      '<div class="kk-subtitle">' + esc(kkReportTitle(data)) + '</div>') +
+    '</div><div class="kk-meta">' + kkReportMeta(data) + '</div>';
+
+  var table = '';
+  if (data.laporan === 'HARIAN' || data.laporan === 'BULANAN') {
+    var periods = data.laporan === 'HARIAN'
+      ? Array.from({ length: 31 }, function (_, i) { return i + 1; })
+      : Array.from({ length: 12 }, function (_, i) { return i + 1; });
+    table = '<table class="kk-table"><thead><tr>' + kkVehicleHead() +
+      periods.map(function (period) { return '<th>' + esc(period) + '</th>'; }).join('') +
+      '<th>TOTAL</th></tr></thead><tbody>' +
+      data.kendaraan.map(function (v) {
+        return '<tr>' + kkVehicleCells(v) +
+          v.nilai.map(function (n) { return '<td class="num">' + fmtInt(n) + '</td>'; }).join('') +
+          '<td class="num"><strong>' + fmtInt(v.total) + '</strong></td></tr>';
+      }).join('') +
+      '</tbody><tfoot>' +
+      '<tr><th colspan="6">BULAN INI</th>' +
+      data.total_periode.map(function (n) { return '<td class="num">' + fmtInt(n) + '</td>'; }).join('') +
+      '<td class="num">' + fmtInt(data.grand_total) + '</td></tr>' +
+      '<tr><th colspan="6">S/D B.I</th>' +
+      data.kumulatif.map(function (n) { return '<td class="num">' + fmtInt(n) + '</td>'; }).join('') +
+      '<td class="num"></td></tr>' +
+      '</tfoot></table>';
+  } else {
+    table = '<table class="kk-table"><thead><tr>' + kkVehicleHead() +
+      '<th>Jumlah (Rp.)</th><th>Harga Satuan (Rp./Ltr)</th><th>Jumlah (Ltr)</th>' +
+      '</tr></thead><tbody>' +
+      data.kendaraan.map(function (v) {
+        return '<tr>' + kkVehicleCells(v) +
+          '<td class="num">' + fmtInt(v.jumlah_rp) + '</td>' +
+          '<td class="num">' + fmtInt(v.harga_satuan) + '</td>' +
+          '<td class="num">' + fmtInt(v.jumlah_ltr_tampil) + '</td></tr>';
+      }).join('') +
+      '</tbody><tfoot>' +
+      '<tr><th colspan="6">BULAN INI</th><td class="num">' + fmtInt(data.total_rp) + '</td>' +
+      '<td class="num">' + fmtInt(data.harga_satuan) + '</td>' +
+      '<td class="num">' + fmtInt(data.total_ltr_tampil) + '</td></tr>' +
+      '<tr><th colspan="6">PAGU ANGGARAN ' + esc(data.kategori) + '</th>' +
+      '<td class="num">' + fmtInt(data.pagu) + '</td>' +
+      '<td class="num"></td><td class="num"></td></tr>' +
+      '<tr><th colspan="6">SISA</th><td class="num">' + fmtInt(data.sisa) + '</td>' +
+      '<td class="num"></td><td class="num"></td></tr>' +
+      '</tfoot></table>';
+  }
+
+  var notes = [s.catatan_kartu_kendali_1, s.catatan_kartu_kendali_2]
+    .filter(function (note) { return String(note || '').trim(); });
+  var notesHtml = notes.length
+    ? '<div class="kk-notes"><strong>Catt.</strong><ol>' +
+      notes.map(function (note) { return '<li>' + esc(note) + '</li>'; }).join('') +
+      '</ol></div>'
+    : '';
+
+  var content = head +
+    (forPrint ? table : '<div class="kk-scroll">' + table + '</div>') +
+    notesHtml;
+  return forPrint
+    ? '<section class="page landscape kk-print">' + kopHtml(s) + content + '</section>'
+    : content;
+}
+
+function printKartuKendali() {
+  if (!state.kartuKendali) { toast('Tampilkan kartu kendali terlebih dahulu.'); return; }
+  el('printArea').innerHTML = templateKartuKendali(state.kartuKendali, true);
+  setTimeout(function () { window.print(); }, 250);
+}
+
+function kkXlMergedCell(value, mergeAcross, style) {
+  return '<Cell' + (style ? ' ss:StyleID="' + style + '"' : '') +
+    ' ss:MergeAcross="' + mergeAcross + '"><Data ss:Type="String">' +
+    xmlEsc(value) + '</Data></Cell>';
+}
+
+function kartuKendaliExcelXml(data) {
+  var s = data.pengaturan || {};
+  var isMatrix = data.laporan === 'HARIAN' || data.laporan === 'BULANAN';
+  var periods = data.laporan === 'HARIAN'
+    ? Array.from({ length: 31 }, function (_, i) { return i + 1; })
+    : Array.from({ length: 12 }, function (_, i) { return i + 1; });
+  var columnCount = isMatrix ? 6 + periods.length + 1 : 9;
+  var merge = columnCount - 1;
+  var subKegiatan = 'Sub Kegiatan : ' + (s.sub_kegiatan_kode || '') + ' ' + (s.sub_kegiatan_nama || '');
+  var meta = 'Anggaran: ' + (data.bidang_nama || '') + ' | Tahun: ' + data.tahun + ' | Jenis BBM: ' + data.kategori +
+    (data.laporan === 'HARIAN' ? ' | Bulan: ' + BULAN[data.bulan - 1] : '') +
+    (data.laporan === 'ALLREPORT'
+      ? ' | Periode: ' + BULAN[data.bulan_awal - 1] + ' s.d. ' + BULAN[data.bulan_akhir - 1] : '');
+
+  var widths = [45, 105, 180, 130, 95, 190];
+  if (isMatrix) {
+    periods.forEach(function () { widths.push(105); });
+    widths.push(125);
+  } else {
+    widths.push(150, 145, 115);
+  }
+
+  var rows =
+    '<Row>' + kkXlMergedCell(
+      'MONITORING REALISASI ANGGARAN BELANJA BAHAN BAKAR MINYAK (BBM) KENDARAAN DINAS/OPERASIONAL', merge, 'title') + '</Row>' +
+    '<Row>' + kkXlMergedCell(subKegiatan, merge, 'subtitle') + '</Row>' +
+    '<Row>' + kkXlMergedCell(kkReportTitle(data).toUpperCase(), merge, 'subtitle') + '</Row>' +
+    '<Row>' + kkXlMergedCell(meta, merge) + '</Row><Row/>';
+
+  var vehicleHead = ['No.', 'No.Pol', 'MERK/Type', 'JENIS/MODEL', 'WARNA', 'PEMEGANG'];
+  function vehicleCells(v, style) {
+    return xlCell(v.no, 'Number', style) + xlCell(v.plat, 'String', style) +
+      xlCell(v.merk_type, 'String', style) + xlCell(v.jenis_model, 'String', style) +
+      xlCell(v.warna, 'String', style) + xlCell(v.pemegang, 'String', style);
+  }
+
+  if (isMatrix) {
+    rows += '<Row>' + vehicleHead.concat(periods.map(String), ['TOTAL'])
+      .map(function (h) { return xlCell(h, 'String', 'head'); }).join('') + '</Row>';
+    rows += data.kendaraan.map(function (v) {
+      return '<Row>' + vehicleCells(v) +
+        v.nilai.map(function (n) { return xlCell(n, 'Number', 'rp'); }).join('') +
+        xlCell(v.total, 'Number', 'rpBold') + '</Row>';
+    }).join('');
+    rows += '<Row>' + kkXlMergedCell('BULAN INI', 5, 'totalLabel') +
+      data.total_periode.map(function (n) { return xlCell(n, 'Number', 'rpBold'); }).join('') +
+      xlCell(data.grand_total, 'Number', 'rpBold') + '</Row>';
+    rows += '<Row>' + kkXlMergedCell('S/D B.I', 5, 'totalLabel') +
+      data.kumulatif.map(function (n) { return xlCell(n, 'Number', 'rpBold'); }).join('') +
+      xlCell('', 'String', 'rpBold') + '</Row>';
+  } else {
+    rows += '<Row>' + vehicleHead.concat(['Jumlah (Rp.)', 'Harga Satuan (Rp./Ltr)', 'Jumlah (Ltr)'])
+      .map(function (h) { return xlCell(h, 'String', 'head'); }).join('') + '</Row>';
+    rows += data.kendaraan.map(function (v) {
+      return '<Row>' + vehicleCells(v) +
+        xlCell(v.jumlah_rp, 'Number', 'rp') +
+        xlCell(v.harga_satuan, 'Number', 'rp') +
+        xlCell(v.jumlah_ltr_tampil, 'Number', 'int') + '</Row>';
+    }).join('');
+    rows += '<Row>' + kkXlMergedCell('BULAN INI', 5, 'totalLabel') +
+      xlCell(data.total_rp, 'Number', 'rpBold') +
+      xlCell(data.harga_satuan, 'Number', 'rpBold') +
+      xlCell(data.total_ltr_tampil, 'Number', 'intBold') + '</Row>';
+    [['PAGU ANGGARAN ' + data.kategori, data.pagu], ['SISA', data.sisa]]
+    .forEach(function (line) {
+      rows += '<Row>' + kkXlMergedCell(line[0], 5, 'totalLabel') +
+        xlCell(line[1], 'Number', 'rpBold') +
+        xlCell('', 'String', 'rpBold') + xlCell('', 'String', 'intBold') + '</Row>';
+    });
+  }
+
+  var notes = [s.catatan_kartu_kendali_1, s.catatan_kartu_kendali_2]
+    .filter(function (note) { return String(note || '').trim(); });
+  if (notes.length) {
+    rows += '<Row/><Row>' + kkXlMergedCell('Catatan:', merge, 'subtitle') + '</Row>' +
+      notes.map(function (note, i) {
+        return '<Row>' + kkXlMergedCell((i + 1) + '. ' + note, merge) + '</Row>';
+      }).join('');
+  }
+
+  return '<?xml version="1.0" encoding="UTF-8"?>' +
+    '<?mso-application progid="Excel.Sheet"?>' +
+    '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" ' +
+    'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
+    '<Styles>' +
+    '<Style ss:ID="head"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0F766E" ss:Pattern="Solid"/>' +
+    '<Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/></Style>' +
+    '<Style ss:ID="title"><Font ss:Bold="1" ss:Size="14"/><Alignment ss:Horizontal="Center"/></Style>' +
+    '<Style ss:ID="subtitle"><Font ss:Bold="1" ss:Size="11"/><Alignment ss:Horizontal="Center"/></Style>' +
+    '<Style ss:ID="rp"><NumberFormat ss:Format="#,##0"/></Style>' +
+    '<Style ss:ID="rpBold"><Font ss:Bold="1"/><NumberFormat ss:Format="#,##0"/></Style>' +
+    '<Style ss:ID="int"><NumberFormat ss:Format="#,##0"/></Style>' +
+    '<Style ss:ID="intBold"><Font ss:Bold="1"/><NumberFormat ss:Format="#,##0"/></Style>' +
+    '<Style ss:ID="totalLabel"><Font ss:Bold="1"/><Alignment ss:Horizontal="Right"/></Style>' +
+    '</Styles>' +
+    '<Worksheet ss:Name="Kartu Kendali"><Table>' +
+    widths.map(function (w) { return '<Column ss:Width="' + w + '"/>'; }).join('') +
+    rows +
+    '</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">' +
+    '<PageSetup><Layout ss:Orientation="Landscape" ss:FitToPage="1"/>' +
+    '<PageMargins ss:Left="0.25" ss:Right="0.25" ss:Top="0.4" ss:Bottom="0.4"/></PageSetup>' +
+    '<Print><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print>' +
+    '</WorksheetOptions></Worksheet></Workbook>';
+}
+
+function downloadKartuKendaliExcel() {
+  if (!state.kartuKendali) { toast('Tampilkan kartu kendali terlebih dahulu.'); return; }
+  var data = state.kartuKendali;
+  var xml = kartuKendaliExcelXml(data);
+  var blob = new Blob(['\ufeff' + xml], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Kartu-Kendali-' + (data.bidang_id || 'BIDANG') + '-' + data.laporan + '-' + data.tahun + '.xls';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+
+async function viewKartuKerja() {
+  try {
+  var bidangId = state.selectedBidang || (state.user && state.user.bidang_id) || '';
+  var vehicles = state.vehicles.filter(function (v) {
+    return !bidangId || v.bidang_id === bidangId;
+  });
+  var f = state.kartuKerjaFilters || {};
+  var now = new Date();
+  var bulan = f.bulan || (now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0'));
+  var kendaraanId = f.kendaraan_id && vehicles.some(function (v) { return v.id === f.kendaraan_id; })
+    ? f.kendaraan_id : (vehicles[0] ? vehicles[0].id : '');
+  shell(
+    '<div class="card"><h1>Kartu Kendali</h1><p>' + anggaranHeaderHtml() + '</p>' + kkTabsHtml() +
+    '<h2>Kartu Kerja Kendaraan</h2>' +
+    '<div class="filters">' +
+    '<div><label>Kendaraan</label><select id="kkj_kendaraan">' +
+    vehicles.map(function (v) {
+      return '<option value="' + esc(v.id) + '"' + (v.id === kendaraanId ? ' selected' : '') + '>' +
+        esc(v.plat) + ' — ' + esc(v.merk_type) + '</option>';
+    }).join('') + '</select></div>' +
+    '<div><label>Bulan</label><input id="kkj_bulan" type="month" value="' + esc(bulan) + '"></div>' +
+    '</div>' +
+    '<div class="actions"><button class="btn" onclick="applyKartuKerja()">Tampilkan</button>' +
+    '<button class="btn info" onclick="printKartuKerja(this)">Cetak</button></div></div>' +
+    '<div class="card" id="kkjBox"><div class="loading">Memuat kartu kerja…</div></div>'
+  );
+  if (!kendaraanId) {
+    el('kkjBox').innerHTML = '<p class="muted">Belum ada kendaraan pada anggaran ini.</p>';
+    return;
+  }
+  try {
+    var data = requireObject(await callTimeout(30000, 'getKartuKerja',
+      [state.token, kendaraanId, bulan, '']), 'Kartu kerja belum dapat dimuat. Tekan Coba Lagi.');
+    data.kartu_kerja = requireObject(data.kartu_kerja, 'Kartu kerja belum dapat dimuat. Tekan Coba Lagi.');
+    data.kartu_kerja.kendaraan = asObject(data.kartu_kerja.kendaraan);
+    data.kartu_kerja.rows = asArray(data.kartu_kerja.rows);
+    data.kartu_kerja.total = asObject(data.kartu_kerja.total);
+    data.pengaturan = asObject(data.pengaturan);
+    state.kartuKerjaData = data;
+    if (!adaEl('kkjBox')) return;
+    el('kkjBox').innerHTML = '<div class="kk-scroll">' +
+      templateKartuKerja(data.kartu_kerja, data.pengaturan) + '</div>';
+  } catch (e) {
+    state.kartuKerjaData = null;
+    if (!adaEl('kkjBox')) return;
+    el('kkjBox').innerHTML = '<div class="error">' + esc(friendlyError(e)) + '</div>' +
+      '<div class="actions"><button class="btn" onclick="renderApp(\'kartu-kendali\')">Coba Lagi</button></div>';
+  }
+  } catch (e) {
+    shell('<div class="card"><h1>Kartu Kendali</h1><p>' + anggaranHeaderHtml() + '</p>' + kkTabsHtml() +
+      '<h2>Kartu Kerja Kendaraan</h2><div class="error">' + esc(friendlyError(e)) + '</div>' +
+      '<div class="actions"><button class="btn" onclick="renderApp(\'kartu-kendali\')">Coba Lagi</button></div></div>');
+  }
+}
+
+function applyKartuKerja() {
+  state.kartuKerjaFilters = {
+    kendaraan_id: el('kkj_kendaraan').value,
+    bulan: el('kkj_bulan').value
+  };
+  renderApp('kartu-kendali');
+}
+
+async function printKartuKerja(btn) {
+  var restore = setBusy(btn, 'Menyiapkan…');
+  try {
+    var data = requireObject(await callTimeout(30000, 'getKartuKerja',
+      [state.token, el('kkj_kendaraan').value, el('kkj_bulan').value, '']),
+      'Kartu kerja belum dapat dimuat. Tekan Coba Lagi.');
+    data.kartu_kerja = requireObject(data.kartu_kerja, 'Kartu kerja belum dapat dimuat. Tekan Coba Lagi.');
+    data.kartu_kerja.kendaraan = asObject(data.kartu_kerja.kendaraan);
+    data.kartu_kerja.rows = asArray(data.kartu_kerja.rows);
+    data.kartu_kerja.total = asObject(data.kartu_kerja.total);
+    el('printArea').innerHTML = templateKartuKerja(data.kartu_kerja, asObject(data.pengaturan));
+    restore();
+    setTimeout(function () { window.print(); }, 350);
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+/* ---------------- Rekap dan unduhan Excel ---------------- */
+
+async function viewRekap() {
+  var f = state.rekapFilters || {};
+  f.bidang_id = state.user.peran === 'ADMIN' ? state.selectedBidang : '';
+  shell(
+    '<div class="card"><h1>Kartu Kendali</h1><p>' + anggaranHeaderHtml() + '</p>' + kkTabsHtml() +
+    '<h2>Rekap Pengajuan</h2>' +
+    '<div class="filters">' +
+    '<div><label>Bulan</label><input id="r_bulan" type="month" value="' + esc(f.bulan || '') + '"></div>' +
+    '<div><label>Kendaraan</label><select id="r_kendaraan"><option value="">Semua kendaraan</option>' +
+    vehicleOptions(f.kendaraan_id || '', false) + '</select></div>' +
+    '<div><label>Kategori</label><select id="r_kategori"><option value="">Semua kategori</option>' +
+    ['PERTAMAX/PERTALITE','SOLAR/DEXLITE'].map(function (k) {
+      return '<option' + (f.kategori === k ? ' selected' : '') + '>' + k + '</option>';
+    }).join('') + '</select></div>' +
+    '<div class="actions" style="margin:0"><button class="btn" onclick="applyRekap()">Tampilkan</button></div>' +
+    '</div></div><div class="card" id="rekapBox"><div class="loading">Memuat rekap…</div></div>'
+  );
+  try {
+    var data = requireObject(await callTimeout(30000, 'getRekap', [state.token, f]),
+      'Rekap pengajuan belum dapat dimuat. Tekan Coba Lagi.');
+    data.detail = asArray(data.detail);
+    data.ringkasan = asArray(data.ringkasan);
+    data.total = asObject(data.total);
+    state.rekap = data;
+    if (!data.detail.length) {
+      el('rekapBox').innerHTML = '<p class="muted">Belum ada realisasi.</p>';
+      return;
+    }
+    el('rekapBox').innerHTML =
+      '<div class="actions" style="margin:0 0 14px"><button class="btn info" onclick="downloadRekapExcel()">Unduh Excel</button></div>' +
+      '<div class="tablewrap"><table><thead><tr><th>Bulan</th><th>Kendaraan</th>' +
+      '<th>Kategori</th><th>Pengajuan</th><th>Total liter</th><th>Total Rp</th></tr></thead><tbody>' +
+      data.ringkasan.map(function (r) {
+        return '<tr><td>' + esc(fmtBulan(r.bulan)) + '</td><td>' + esc(r.plat) + '</td><td>' + esc(r.kategori) +
+          '</td><td>' + r.jumlah_pengajuan + '</td><td>' + fmtNum(r.total_liter) + '</td><td>' + fmtRp(r.total_rp) + '</td></tr>';
+      }).join('') +
+      '<tr><th colspan="3">Total</th><th>' + data.total.jumlah_pengajuan + '</th><th>' +
+      fmtNum(data.total.total_liter) + '</th><th>' + fmtRp(data.total.total_rp) + '</th></tr>' +
+      '</tbody></table></div>';
+  } catch (e) {
+    el('rekapBox').innerHTML = '<div class="error">' + esc(friendlyError(e)) + '</div>' +
+      '<div class="actions"><button class="btn" onclick="renderApp(\'kartu-kendali\')">Coba Lagi</button></div>';
+  }
+}
+
+function applyRekap() {
+  state.rekapFilters = {
+    bulan: el('r_bulan').value, kendaraan_id: el('r_kendaraan').value,
+    kategori: el('r_kategori').value
+  };
+  renderApp('kartu-kendali');
+}
+
+function xmlEsc(v) {
+  return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function xlCell(v, type, style) {
+  return '<Cell' + (style ? ' ss:StyleID="' + style + '"' : '') + '><Data ss:Type="' +
+    (type || 'String') + '">' + xmlEsc(v) + '</Data></Cell>';
+}
+function downloadRekapExcel() {
+  if (!state.rekap) return;
+  var d = state.rekap;
+  var summaryRows = d.ringkasan.map(function (r) {
+    return '<Row>' + xlCell(r.bidang_nama || '') + xlCell(fmtBulan(r.bulan)) + xlCell(r.plat) + xlCell(r.kategori) +
+      xlCell(r.jumlah_pengajuan, 'Number') + xlCell(r.total_liter, 'Number', 'num') +
+      xlCell(r.total_rp, 'Number', 'rp') + '</Row>';
+  }).join('');
+  var detailRows = d.detail.map(function (p) {
+    return '<Row>' + xlCell(p.tanggal) + xlCell(p.plat) + xlCell(p.sopir) + xlCell(p.bidang_nama || '') + xlCell(p.jenis_bbm) +
+      xlCell(p.kategori) + xlCell(p.liter, 'Number', 'num') + xlCell(p.nominal, 'Number', 'rp') +
+      xlCell(p.km_awal, 'Number', 'num') + xlCell(p.km_akhir, 'Number', 'num') +
+      xlCell(p.jumlah_km, 'Number', 'num') + xlCell(p.aktivitas) + xlCell(p.spbu_keterangan) +
+      xlCell(statusLabel(p.status)) + '</Row>';
+  }).join('');
+  var xml = '<?xml version="1.0" encoding="UTF-8"?>' +
+    '<?mso-application progid="Excel.Sheet"?>' +
+    '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" ' +
+    'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
+    '<Styles>' +
+    '<Style ss:ID="head"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0F766E" ss:Pattern="Solid"/></Style>' +
+    '<Style ss:ID="title"><Font ss:Bold="1" ss:Size="14"/></Style>' +
+    '<Style ss:ID="rp"><NumberFormat ss:Format="#,##0"/></Style>' +
+    '<Style ss:ID="num"><NumberFormat ss:Format="#,##0.00"/></Style></Styles>' +
+    '<Worksheet ss:Name="Ringkasan"><Table>' +
+    '<Row>' + xlCell('Rekap BBM Disetujui', 'String', 'title') + '</Row><Row/>' +
+    '<Row>' + ['Anggaran','Bulan','Kendaraan','Kategori','Jumlah Pengajuan','Total Liter','Total Rp']
+      .map(function (h) { return xlCell(h, 'String', 'head'); }).join('') + '</Row>' +
+    summaryRows +
+    '<Row>' + xlCell('Total', 'String', 'head') + xlCell('', 'String', 'head') + xlCell('', 'String', 'head') + xlCell('', 'String', 'head') +
+    xlCell(d.total.jumlah_pengajuan, 'Number', 'head') + xlCell(d.total.total_liter, 'Number', 'head') +
+    xlCell(d.total.total_rp, 'Number', 'head') + '</Row>' +
+    '</Table></Worksheet>' +
+    '<Worksheet ss:Name="Rincian"><Table>' +
+    '<Row>' + ['Tanggal','Plat','Sopir','Anggaran','Jenis BBM','Kategori','Liter','Nominal Rp','KM Awal','KM Akhir',
+      'Jumlah KM','Aktivitas','SPBU/Keterangan','Status']
+      .map(function (h) { return xlCell(h, 'String', 'head'); }).join('') + '</Row>' +
+    detailRows + '</Table></Worksheet></Workbook>';
+  var blob = new Blob(['\ufeff' + xml], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Rekap-BBM.xls';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+
+/* ---------------- Pengaturan ringkas per anggaran ---------------- */
+
+async function viewAdmin() {
+  var bidangId = state.selectedBidang || state.user.bidang_id || '';
+  var data = requireObject(await callTimeout(30000, 'getPengaturanData', [state.token, bidangId, state.tahun]),
+    'Pengaturan belum dapat dimuat. Tekan Coba Lagi.');
+  data.anggaran = asArray(data.anggaran);
+  data.vehicles = asArray(data.vehicles);
+  state.pengaturan = data;
+  state.adminUsers = asArray(data.users);
+  state.adminSettings = asObject(data.pengaturan);
+  state.pptk = asArray(data.pptk);
+  var isAdmin = state.user.peran === 'ADMIN';
+  var settings = asObject(data.pengaturan);
+  var bidang = asObject(data.bidang);
+  data.nomor_po = asObject(data.nomor_po);
+
+  function settingField(key, label) {
+    return '<div><label>' + label + '</label><input id="set_' + key + '" value="' + esc(settings[key] || '') + '"></div>';
+  }
+  var anggaranRows = data.anggaran.map(function (r, i) {
+    return '<tr><td><strong>' + esc(r.kategori) + '</strong></td>' +
+      '<td><input id="ang_pagu_' + i + '" type="number" min="0" inputmode="numeric" value="' + esc(r.pagu) + '"></td></tr>';
+  }).join('');
+  var pptkAktif = data.pptk_aktif;
+  var pptkHistory = asArray(data.pptk).map(function (r) {
+    return '<tr><td>' + esc(r.nama) + '</td><td>' + esc(r.pangkat || '-') + '</td>' +
+      '<td>' + fmtTanggal(r.tanggal_mulai) + '</td><td>' + (r.aktif ? 'Aktif' : 'Nonaktif') + '</td></tr>';
+  }).join('');
+  var vehicleRows = asArray(data.vehicles).map(function (v) {
+    return '<tr><td><strong>' + esc(v.plat) + '</strong>' +
+      (!v.bidang_id ? '<br><span class="muted">Belum ada anggaran</span>' : '') + '</td>' +
+      '<td>' + esc(v.merk_type) + '</td><td>' + esc(v.pemegang) + '</td>' +
+      '<td>' + (v.aktif ? 'Aktif' : 'Nonaktif') + '</td>' +
+      '<td><button class="btn small secondary" onclick="editVehicle(\'' + esc(v.id) + '\')">Ubah</button></td></tr>';
+  }).join('');
+  var userRows = asArray(data.users).map(function (u) {
+    return '<tr><td><strong>' + esc(u.nama) + '</strong><br><span class="muted">' + esc(u.username) + '</span></td>' +
+      '<td>' + esc(roleLabel(u.peran)) +
+      (u.peran === 'PEMERIKSA' ? '<br><span class="muted">' + esc(u.bidang_nama || 'Belum ditetapkan') + '</span>' : '') +
+      '</td><td>' + (u.aktif ? 'Aktif' : 'Nonaktif') + '</td>' +
+      '<td><button class="btn small secondary" onclick="editUser(\'' + esc(u.id) + '\')">Ubah</button></td></tr>';
+  }).join('');
+
+  shell(
+    '<div class="card"><h1>Pengaturan</h1><p>' + anggaranHeaderHtml() + '</p>' +
+    (data.bidang_tambahan
+      ? '<div class="notice">Ada anggaran lama di luar BBM Rutin dan BBM Trantibum. ' +
+        'Data itu tidak dihapus, tetapi tidak tampil di sini.</div>' : '') +
+    '</div>' +
+
+    '<details class="card" open><summary>Anggaran</summary><div class="details-body">' +
+    '<div style="max-width:180px"><label>Tahun</label><input id="ang_tahun" type="number" value="' + data.tahun + '" ' +
+    'onchange="state.tahun=Number(this.value);renderApp(\'pengaturan\')"></div>' +
+    '<div class="tablewrap"><table><thead><tr><th>Jenis BBM</th><th>Pagu (Rp)</th></tr></thead>' +
+    '<tbody>' + anggaranRows + '</tbody></table></div>' +
+    '<div class="actions"><button class="btn" onclick="doSaveAnggaran(this)">Simpan Anggaran BBM</button></div>' +
+    '<h3>Anggaran Service</h3>' +
+    '<div style="max-width:320px"><label>Pagu Service ' + data.tahun + ' (Rp)</label>' +
+    '<input id="ang_pagu_service" type="number" min="0" inputmode="numeric" value="' +
+    esc(asObject(data.pagu_service).pagu || 0) + '"></div>' +
+    (asObject(data.pagu_service).pagu_diatur ? '' :
+      '<div class="notice">Pagu service belum diatur. Pengajuan service belum bisa disetujui sebelum pagu ini diisi.</div>') +
+    '<div class="actions"><button class="btn" onclick="doSavePaguService(this)">Simpan Pagu Service</button></div>' +
+    '</div></details>' +
+
+    '<details class="card" open><summary>PPTK</summary><div class="details-body">' +
+    (pptkAktif
+      ? '<div class="muted">PPTK aktif</div><div class="money" style="font-size:20px">' + esc(pptkAktif.nama) + '</div>' +
+        '<p class="muted">' + esc(pptkAktif.pangkat || '-') + ' · mulai ' + fmtTanggal(pptkAktif.tanggal_mulai) + '</p>'
+      : '<div class="notice">PPTK belum diatur.</div>') +
+    '<div id="pptkForm"></div>' +
+    '<div class="actions"><button class="btn" onclick="editPptk()">Ganti PPTK</button></div>' +
+    (pptkHistory
+      ? '<details class="lanjutan"><summary>Riwayat PPTK</summary>' +
+        '<div class="tablewrap"><table><thead><tr><th>Nama</th><th>Pangkat</th><th>Mulai</th><th>Status</th></tr></thead>' +
+        '<tbody>' + pptkHistory + '</tbody></table></div></details>' : '') +
+    '</div></details>' +
+
+    '<details class="card"><summary>Kendaraan</summary><div class="details-body">' +
+    '<div id="vehicleForm"></div>' +
+    '<div class="tablewrap"><table><thead><tr><th>Plat</th><th>Merk/Type</th><th>Pemegang</th><th>Status</th><th></th></tr></thead>' +
+    '<tbody>' + (vehicleRows || '<tr><td colspan="5" class="muted">Belum ada kendaraan.</td></tr>') + '</tbody></table></div>' +
+    '<div class="actions"><button class="btn" onclick="editVehicle(\'\')">Tambah Kendaraan</button></div>' +
+    '</div></details>' +
+
+    (isAdmin
+      ? '<details class="card"><summary>Pengguna</summary><div class="details-body">' +
+        '<div id="userForm"></div>' +
+        '<div class="tablewrap"><table><thead><tr><th>Nama</th><th>Peran</th><th>Status</th><th></th></tr></thead>' +
+        '<tbody>' + userRows + '</tbody></table></div>' +
+        '<div class="actions"><button class="btn" onclick="editUser(\'\')">Tambah Pengguna</button></div>' +
+        '</div></details>'
+      : '') +
+
+    '<details class="card" id="dokumenDetails" ontoggle="loadLogoLazy()"><summary>Dokumen</summary><div class="details-body">' +
+    '<div id="logoBox"><p class="muted">Logo dimuat saat bagian ini dibuka.</p></div>' +
+    (isAdmin
+      ? '<label>Logo instansi</label><input id="logo_file" type="file" accept="image/*">' +
+        '<div class="actions" style="margin-top:8px">' +
+        '<button class="btn secondary" onclick="doSaveLogo(this)">Unggah Logo</button>' +
+        '<button class="btn danger" onclick="doRemoveLogo(this)">Hapus Logo</button></div>' +
+        '<div class="grid">' +
+        settingField('kepala_satuan_nama', 'Nama Kepala Satuan') +
+        settingField('kepala_satuan_pangkat', 'Pangkat Kepala Satuan') +
+        settingField('kepala_satuan_nip', 'NIP Kepala Satuan') +
+        settingField('kota_tanda_tangan', 'Kota tanda tangan') +
+        '</div>' +
+        '<details class="lanjutan"><summary>Lanjutan</summary>' +
+        '<div class="grid">' +
+        settingField('nama_instansi_1', 'Kop baris pertama') +
+        settingField('nama_instansi_2', 'Kop baris kedua') +
+        settingField('alamat_instansi', 'Alamat kop') +
+        settingField('telepon_instansi', 'Telepon kop') +
+        settingField('email_instansi', 'Email kop') +
+        settingField('kepala_satuan_jabatan', 'Jabatan Kepala Satuan') +
+        settingField('penerima_po_jabatan', 'Penerima PO') +
+        settingField('pptk_jabatan', 'Jabatan PPTK') +
+        settingField('judul_po', 'Judul PO BBM') +
+        settingField('judul_po_service', 'Judul PO Service') +
+        settingField('judul_kartu_kerja', 'Judul kartu kerja') +
+        '<div><label>Form publik driver</label><select id="set_form_publik_aktif">' +
+        '<option value="true"' + (settings.form_publik_aktif !== 'false' ? ' selected' : '') + '>Aktif</option>' +
+        '<option value="false"' + (settings.form_publik_aktif === 'false' ? ' selected' : '') + '>Nonaktif</option>' +
+        '</select></div>' +
+        '</div>' +
+        '<h3>Anggaran ini</h3><div class="grid">' +
+        '<div><label>Unit dokumentasi</label><input id="b_unit" value="' + esc(bidang.judul_unit_dokumentasi || '') + '"></div>' +
+        '<div><label>Kode sub kegiatan</label><input id="b_sub_kode" value="' + esc(bidang.sub_kegiatan_kode || '') + '"></div>' +
+        '<div><label>Format nomor PO</label><input id="b_format_po" value="' + esc(bidang.format_nomor_po || '') + '"></div>' +
+        '<div><label>Nomor PO berikutnya</label><input id="np_berikutnya" type="number" min="1" value="' +
+        esc(data.nomor_po.nomor_berikutnya) + '"></div>' +
+        '</div>' +
+        '<label>Nama sub kegiatan</label><textarea id="b_sub_nama">' + esc(bidang.sub_kegiatan_nama || '') + '</textarea>' +
+        '<label>Catatan Kartu Kendali 1</label><textarea id="b_catatan1">' + esc(bidang.catatan_kartu_kendali_1 || '') + '</textarea>' +
+        '<label>Catatan Kartu Kendali 2</label><textarea id="b_catatan2">' + esc(bidang.catatan_kartu_kendali_2 || '') + '</textarea>' +
+        '<div class="actions"><button class="btn secondary" onclick="doSaveBidangLanjutan(this)">Simpan Lanjutan Anggaran</button></div>' +
+        '</details>' +
+        '<div class="actions"><button class="btn" onclick="doSaveSettings(this)">Simpan Dokumen</button></div>'
+      : '<p class="muted">Pengaturan dokumen hanya diubah admin utama.</p>') +
+    '</div></details>'
+  );
+}
+
+async function loadLogoLazy() {
+  var details = el('dokumenDetails');
+  if (!details || !details.open || state.logoLoaded) return;
+  state.logoLoaded = true;
+  try {
+    var s = asObject(await callTimeout(30000, 'getPrintSettings',
+      [state.token, state.selectedBidang || state.user.bidang_id || '']));
+    if (adaEl('logoBox')) {
+      el('logoBox').innerHTML = s.logo
+        ? '<p><img alt="Logo instansi" src="' + s.logo + '" style="max-height:90px"></p>'
+        : '<p class="muted">Belum ada logo.</p>';
+    }
+  } catch (e) {
+    state.logoLoaded = false;
+    if (adaEl('logoBox')) {
+      el('logoBox').innerHTML = '<div class="error">Logo gagal dimuat.</div>' +
+        '<div class="actions"><button class="btn small secondary" onclick="loadLogoLazy()">Coba Lagi</button></div>';
+    }
+  }
+}
+
+async function doSaveAnggaran(btn) {
+  var restore = setBusy(btn, 'Menyimpan…');
+  try {
+    var kategori = ['PERTAMAX/PERTALITE', 'SOLAR/DEXLITE'];
+    await callTimeout(30000, 'saveAnggaran', [state.token, {
+      bidang_id: state.selectedBidang || state.user.bidang_id,
+      tahun: Number(el('ang_tahun').value),
+      rows: kategori.map(function (k, i) {
+        return { kategori: k, pagu: Number(el('ang_pagu_' + i).value) };
+      })
+    }]);
+    toast('Anggaran tersimpan.');
+    restore();
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+function editPptk() {
+  el('pptkForm').innerHTML =
+    '<div class="notice"><strong>Ganti PPTK</strong><div class="grid">' +
+    '<div><label>Nama PPTK</label><input id="pp_nama"></div>' +
+    '<div><label>Pangkat / golongan</label><input id="pp_pangkat"></div>' +
+    '<div><label>NIP</label><input id="pp_nip"></div>' +
+    '<div><label>Tanggal mulai</label><input id="pp_mulai" type="date" value="' + todayInput() + '"></div>' +
+    '</div><div class="actions">' +
+    '<button class="btn" onclick="doSavePptk(this)">Simpan PPTK Baru</button>' +
+    '<button class="btn secondary" onclick="el(\'pptkForm\').innerHTML=\'\'">Batal</button></div></div>';
+  el('pptkForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function doSavePptk(btn) {
+  var restore = setBusy(btn, 'Menyimpan…');
+  try {
+    await callTimeout(30000, 'savePptk', [state.token, {
+      bidang_id: state.selectedBidang || state.user.bidang_id,
+      nama: el('pp_nama').value, pangkat: el('pp_pangkat').value, nip: el('pp_nip').value,
+      tanggal_mulai: el('pp_mulai').value, aktif: true, catatan: ''
+    }]);
+    toast('PPTK tersimpan.');
+    renderApp('pengaturan');
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+function editUser(id) {
+  var u = (state.adminUsers || []).filter(function (x) { return x.id === id; })[0] || {};
+  var roles = ['PEMERIKSA', 'ADMIN'];
+  if (u.peran === 'PEMOHON') roles.push('PEMOHON');
+  el('userForm').innerHTML =
+    '<div class="notice"><strong>' + (id ? 'Ubah pengguna' : 'Tambah pengguna') + '</strong>' +
+    '<div class="grid">' +
+    '<div><label>Nama</label><input id="u_nama" value="' + esc(u.nama || '') + '"></div>' +
+    '<div><label>Username</label><input id="u_username" value="' + esc(u.username || '') + '"></div>' +
+    '<div><label>Peran</label><select id="u_peran">' +
+    roles.map(function (r) {
+      return '<option value="' + r + '"' + (u.peran === r ? ' selected' : '') + '>' + roleLabel(r) + '</option>';
+    }).join('') + '</select></div>' +
+    '<div><label>Anggaran pemeriksa</label><select id="u_bidang">' +
+    '<option value="">— pilih anggaran —</option>' + bidangOptions(u.bidang_id || '') +
+    '</select></div>' +
+    '<div><label>Status</label><select id="u_aktif"><option value="true"' + (u.aktif !== false ? ' selected' : '') +
+    '>Aktif</option><option value="false"' + (u.aktif === false ? ' selected' : '') + '>Nonaktif</option></select></div>' +
+    '<div><label>Password ' + (id ? '(kosongkan bila tidak diganti)' : '(minimal 8 karakter)') + '</label>' +
+    '<input id="u_password" type="password"></div></div>' +
+    '<div class="actions"><button class="btn" onclick="doSaveUser(\'' + esc(id) + '\',this)">Simpan Pengguna</button>' +
+    '<button class="btn secondary" onclick="el(\'userForm\').innerHTML=\'\'">Batal</button></div></div>';
+  el('userForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function doSaveUser(id, btn) {
+  var restore = setBusy(btn, 'Menyimpan…');
+  try {
+    await callTimeout(30000, 'saveUser', [state.token, {
+      id: id, nama: el('u_nama').value, username: el('u_username').value,
+      peran: el('u_peran').value, bidang_id: el('u_bidang').value,
+      aktif: el('u_aktif').value === 'true', password: el('u_password').value
+    }]);
+    toast('Pengguna tersimpan.');
+    renderApp('pengaturan');
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+function editVehicle(id) {
+  var v = (state.pengaturan.vehicles || []).filter(function (x) { return x.id === id; })[0] || {};
+  el('vehicleForm').innerHTML =
+    '<div class="notice"><strong>' + (id ? 'Ubah kendaraan' : 'Tambah kendaraan') + '</strong>' +
+    '<div class="grid">' +
+    '<div><label>Nomor polisi</label><input id="v_plat" value="' + esc(v.plat || '') + '"></div>' +
+    '<div><label>Merk / type</label><input id="v_merk" value="' + esc(v.merk_type || '') + '"></div>' +
+    '<div><label>Pemegang</label><input id="v_pemegang" value="' + esc(v.pemegang || '') + '"></div>' +
+    '<div><label>NIP pemegang</label><input id="v_nip_pemegang" value="' + esc(v.nip_pemegang || '') + '" placeholder="Untuk tanda tangan Kartu Kerja"></div>' +
+    '<div><label>Jenis kendaraan</label><select id="v_jenis_kendaraan">' +
+    ['Roda Empat','Roda Dua','Lainnya'].map(function (j) {
+      return '<option' + ((v.jenis_kendaraan || 'Roda Empat') === j ? ' selected' : '') + '>' + j + '</option>';
+    }).join('') + '</select></div>' +
+    '<div><label>Status</label><select id="v_aktif"><option value="true"' + (v.aktif !== false ? ' selected' : '') +
+    '>Aktif</option><option value="false"' + (v.aktif === false ? ' selected' : '') + '>Nonaktif</option></select></div>' +
+    '</div>' +
+    '<details class="lanjutan"><summary>Lanjutan</summary><div class="grid">' +
+    '<div><label>Jenis / model</label><input id="v_jenis" value="' + esc(v.jenis_model || '') + '"></div>' +
+    '<div><label>Warna</label><input id="v_warna" value="' + esc(v.warna || '') + '"></div>' +
+    '<div><label>Unit</label><input id="v_unit" value="' + esc(v.unit_bidang || '') + '"></div>' +
+    '<div><label>Tampil di Kartu Kendali</label><select id="v_tampil_kk">' +
+    '<option value="true"' + (v.tampil_kartu_kendali !== false ? ' selected' : '') + '>Ya</option>' +
+    '<option value="false"' + (v.tampil_kartu_kendali === false ? ' selected' : '') + '>Tidak</option>' +
+    '</select></div></div></details>' +
+    '<div class="actions"><button class="btn" onclick="doSaveVehicle(\'' + esc(id) + '\',this)">Simpan Kendaraan</button>' +
+    (id ? '<button class="btn danger" onclick="doDeleteVehicle(\'' + esc(id) + '\',this)">Hapus</button>' : '') +
+    '<button class="btn secondary" onclick="el(\'vehicleForm\').innerHTML=\'\'">Batal</button></div></div>';
+  el('vehicleForm').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function doSaveVehicle(id, btn) {
+  var restore = setBusy(btn, 'Menyimpan…');
+  try {
+    var saved = await callTimeout(30000, 'saveVehicle', [state.token, {
+      id: id, plat: el('v_plat').value, merk_type: el('v_merk').value,
+      jenis_model: el('v_jenis').value, warna: el('v_warna').value,
+      pemegang: el('v_pemegang').value, nip_pemegang: el('v_nip_pemegang').value,
+      jenis_kendaraan: el('v_jenis_kendaraan').value, unit_bidang: el('v_unit').value,
+      bidang_id: state.selectedBidang || state.user.bidang_id,
+      aktif: el('v_aktif').value === 'true',
+      tampil_kartu_kendali: el('v_tampil_kk').value === 'true'
+    }]);
+    var found = false;
+    state.vehicles = state.vehicles.map(function (v) {
+      if (v.id === saved.id) { found = true; return saved; }
+      return v;
+    });
+    if (!found) state.vehicles.push(saved);
+    state.publicVehicles = null;
+    toast('Kendaraan tersimpan.');
+    renderApp('pengaturan');
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+async function doDeleteVehicle(id, btn) {
+  if (!await confirmDialog('Kendaraan ini akan dihapus dari daftar.', 'Ya, hapus', true)) return;
+  var restore = setBusy(btn, 'Menghapus…');
+  try {
+    await callTimeout(30000, 'deleteVehicle', [state.token, id]);
+    state.vehicles = state.vehicles.filter(function (v) { return v.id !== id; });
+    state.publicVehicles = null;
+    toast('Kendaraan dihapus.');
+    renderApp('pengaturan');
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+async function doSaveBidangLanjutan(btn) {
+  var restore = setBusy(btn, 'Menyimpan…');
+  try {
+    var bidang = state.pengaturan.bidang;
+    await callTimeout(30000, 'saveBidang', [state.token, {
+      id: bidang.id, nama: bidang.nama, kode: bidang.kode,
+      kode_nomor_po: bidang.kode_nomor_po,
+      judul_unit_dokumentasi: el('b_unit').value,
+      sub_kegiatan_kode: el('b_sub_kode').value,
+      sub_kegiatan_nama: el('b_sub_nama').value,
+      catatan_kartu_kendali_1: el('b_catatan1').value,
+      catatan_kartu_kendali_2: el('b_catatan2').value,
+      format_nomor_po: el('b_format_po').value,
+      aktif: true
+    }]);
+    await callTimeout(30000, 'saveNomorPoSettings', [state.token, {
+      bidang_id: bidang.id, tahun: state.tahun,
+      nomor_berikutnya: Number(el('np_berikutnya').value)
+    }]);
+    toast('Pengaturan lanjutan tersimpan.');
+    restore();
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+async function doSaveSettings(btn) {
+  var restore = setBusy(btn, 'Menyimpan…');
+  try {
+    var keys = ['nama_instansi_1','nama_instansi_2','alamat_instansi',
+      'telepon_instansi','email_instansi','kota_tanda_tangan',
+      'penerima_po_jabatan','pptk_jabatan',
+      'kepala_satuan_jabatan','kepala_satuan_nama','kepala_satuan_pangkat','kepala_satuan_nip',
+      'judul_po','judul_po_service','judul_kartu_kerja',
+      'form_publik_aktif'];
+    var payload = {};
+    keys.forEach(function (k) { if (adaEl('set_' + k)) payload[k] = el('set_' + k).value; });
+    await callTimeout(30000, 'savePrintSettings', [state.token, payload]);
+    state.publicVehicles = null;
+    toast('Dokumen tersimpan.');
+    restore();
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+async function doSaveLogo(btn) {
+  var restore = setBusy(btn, 'Mengunggah…');
+  try {
+    var input = el('logo_file');
+    if (!input.files || !input.files[0]) { restore(); toast('Pilih berkas logo terlebih dahulu.'); return; }
+    var photo = await compressImage(input.files[0]);
+    var hasil = await callTimeout(60000, 'saveLogo', [state.token,
+      { mime: photo.mime, dataBase64: photo.dataBase64 }]);
+    if (!hasil || !hasil.logo) throw new Error('Logo belum tersimpan di server. Coba unggah lagi.');
+    state.logoLoaded = false;
+    toast('Logo tersimpan dan akan tampil di kop surat.');
+    renderApp('pengaturan');
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+async function doRemoveLogo(btn) {
+  if (!await confirmDialog('Logo akan dihapus dari kop surat dokumen.', 'Ya, hapus', true)) return;
+  var restore = setBusy(btn, 'Menghapus…');
+  try {
+    await callTimeout(30000, 'removeLogo', [state.token]);
+    state.logoLoaded = false;
+    toast('Logo dihapus.');
+    renderApp('pengaturan');
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+/* ================================================================== */
+/* TEMPLATE CETAK — BAGIAN YANG DIGANTI BILA TEMPLATE RESMI DITERIMA  */
+/*                                                                    */
+/* Data dan alur aplikasi TIDAK bergantung pada tampilan di bawah.    */
+/* Setiap dokumen adalah fungsi tersendiri:                           */
+/*   templatePO(pengajuan, kendaraan, pengaturan)  (template resmi)   */
+/*   templateDokumentasi(pengajuan, foto, kendaraan, pengaturan)      */
+/*   templateKartuKerja(kartuKerja, pengaturan)    (template resmi)   */
+/*   templateKartuKendali(dataKartuKendali, untukCetak)               */
+/*                                                                    */
+/* Template PO, dokumentasi, dan kartu kerja mengikuti contoh resmi   */
+/* instansi. Kwitansi tidak dicetak karena di luar ranah pemegang      */
+/* anggaran dan kendaraan. Database, form pengajuan,                  */
+/* pemeriksaan, dan hitungan pagu tidak perlu diubah, dan data lama   */
+/* tidak perlu diinput ulang.                                         */
+/* ================================================================== */
+
+function kopHtml(s) {
+  // Kop resmi meniru contoh instansi: logo di kiri, nama provinsi,
+  // nama satuan tebal besar, alamat + telepon satu baris, email miring
+  // di baris sendiri, kota di bawahnya, garis tebal penutup kop.
+  var alamat = [String(s.alamat_instansi || '').replace(/^Jalan\s+/i, 'Jl. '),
+    s.telepon_instansi ? 'Telepon: ' + s.telepon_instansi : '']
+    .filter(function (x) { return String(x || '').trim(); }).join(' ');
+  var kota = s.kota_tanda_tangan || s.tempat_tanda_tangan || '';
+  return '<div class="kop-resmi"><div class="kop-baris">' +
+    (s.logo ? '<img class="kop-logo" alt="" src="' + s.logo + '">' : '<div></div>') +
+    '<div class="kop-teks">' +
+    '<div class="l1">' + esc(s.nama_instansi_1 || '') + '</div>' +
+    '<div class="l2">' + esc(s.nama_instansi_2 || '') + '</div>' +
+    (alamat ? '<div class="kop-alamat">' + esc(alamat) + '</div>' : '') +
+    (s.email_instansi ? '<div class="kop-email">Email : ' + esc(s.email_instansi) + '</div>' : '') +
+    (kota ? '<div class="kop-kota">' + esc(kota) + '</div>' : '') +
+    '</div><div></div></div></div>';
+}
+
+function kopTeksHtml(s) {
+  // Kop kartu kerja pada contoh resmi hanya teks instansi, tanpa alamat.
+  return '<div class="kop-teks-saja">' +
+    '<div class="l1">' + esc(s.nama_instansi_1 || '') + '</div>' +
+    '<div class="l2">' + esc(s.nama_instansi_2 || '') + '</div></div>';
+}
+
+
+function tempatTanggal(s, tanggalIso) {
+  var kota = s.kota_tanda_tangan || s.tempat_tanda_tangan || '';
+  return (kota ? esc(kota) + ', ' : '') + fmtTanggal(tanggalIso);
+}
+
+function signBlock(jabatan, nama, nip) {
+  return '<div><div>' + esc(jabatan || '') + ',</div><div class="sign-space"></div>' +
+    '<div class="sign-name">' + esc(nama || '................................') + '</div>' +
+    (nip ? '<div>NIP. ' + esc(nip) + '</div>' : '<div>NIP. ................................</div>') +
+    '</div>';
+}
+
+function signBlockPangkat(jabatan, nama, pangkat, nip) {
+  return '<div><div>' + esc(jabatan || '') + ',</div><div class="sign-space"></div>' +
+    '<div class="sign-name">' + esc(nama || '................................') + '</div>' +
+    (pangkat ? '<div>' + esc(pangkat) + '</div>' : '') +
+    (nip ? '<div>NIP. ' + esc(nip) + '</div>' : '<div>NIP. ................................</div>') +
+    '</div>';
+}
+
+
+/* Template resmi Surat Pengantar Pengisian BBM Kendaraan (PO).
+   Nomor diberikan server saat persetujuan. Harga satuan adalah harga
+   aktual nota/pengajuan, bukan harga acuan pagu. */
+function templatePO(p, kendaraan, s) {
+  var jenisKendaraan = p.jenis_kendaraan ||
+    (kendaraan && kendaraan.jenis_kendaraan) || 'Roda Empat';
+  return '<section class="page">' + kopHtml(s) +
+    '<div class="doc-title">' +
+    esc(s.judul_po || 'SURAT PENGANTAR PENGISIAN BBM KENDARAAN') + '</div>' +
+    '<div class="doc-no">Nomor: ' + esc(p.nomor_po || '(nomor diberikan saat disetujui)') + '</div>' +
+    '<div class="po-kepada">Kepada Yth.<br>' +
+    esc(s.penerima_po_jabatan || 'Kepala Satuan') + '<br>di Tempat</div>' +
+    '<div class="po-identitas">Identitas Kendaraan Bermotor</div>' +
+    '<table class="print-kv">' +
+    '<tr><td>Nomor Polisi</td><td>: ' + esc(p.plat) + '</td></tr>' +
+    '<tr><td>Jenis Kendaraan</td><td>: ' + esc(jenisKendaraan) + '</td></tr>' +
+    '<tr><td>Jenis BBM</td><td>: ' + esc(p.jenis_bbm) + '</td></tr>' +
+    '<tr><td>Nama Driver</td><td>: ' + esc(p.sopir) + '</td></tr>' +
+    '</table>' +
+    '<table class="po-table"><thead><tr>' +
+    '<th style="width:6%">No</th><th>Jenis Kegiatan</th>' +
+    '<th style="width:16%">Jumlah BBM</th><th style="width:20%">Harga Satuan</th>' +
+    '<th style="width:20%">Jumlah</th></tr></thead><tbody>' +
+    '<tr><td class="center">1</td><td>' + esc(p.aktivitas) + '</td>' +
+    '<td class="right">' + fmtLiter2(p.liter) + ' Liter</td>' +
+    '<td class="right">' + fmtHargaSatuan(p.harga_per_liter) + '</td>' +
+    '<td class="right">' + fmtRp(p.nominal) + '</td></tr>' +
+    '<tr><th colspan="4" class="right">Jumlah</th>' +
+    '<th class="right">' + fmtRp(p.nominal) + '</th></tr>' +
+    '</tbody></table>' +
+    '<div class="sign-po">' +
+    '<div><div>Pengemudi,</div><div class="sign-space"></div>' +
+    '<div class="sign-name">' + esc(p.sopir) + '</div></div>' +
+    '<div><div>' + tempatTanggal(s, p.tanggal) + '</div>' +
+    signBlockPangkat(s.pptk_jabatan || 'Pejabat Pelaksana Teknis Kegiatan',
+      p.pptk_nama || s.pptk_nama, p.pptk_pangkat || s.pptk_pangkat,
+      p.pptk_nip || s.pptk_nip) + '</div>' +
+    '</div>' +
+    '<div class="sign-tengah">' +
+    signBlockPangkat(s.kepala_satuan_jabatan || 'Kepala Satuan',
+      s.kepala_satuan_nama, s.kepala_satuan_pangkat, s.kepala_satuan_nip) +
+    '</div></section>';
+}
+
+/* Halaman dokumentasi resmi: semua foto lampiran (4-8) dalam
+   satu lembar, dua kolom. */
+function templateDokumentasi(p, fotos, kendaraan, s) {
+  fotos = asArray(fotos);
+  var unit = (s.unit_dokumentasi || p.unit_bidang ||
+    (kendaraan && kendaraan.unit_bidang) || '').trim();
+  var jenisKendaraan = p.jenis_kendaraan ||
+    (kendaraan && kendaraan.jenis_kendaraan) || 'Roda Empat';
+  function gambar(index) {
+    var label = 'Foto ' + (index + 1);
+    return fotos[index]
+      ? '<img alt="' + label + '" src="' + fotos[index] + '">'
+      : '<div style="border:1px solid #999;padding:36px 8px;text-align:center">' +
+        label + ' tidak tersedia.</div>';
+  }
+  return '<section class="page">' + kopHtml(s) +
+    '<div class="doc-title">DOKUMENTASI</div>' +
+    '<div class="doc-no" style="font-weight:700;text-transform:uppercase">' +
+    'Pengisian BBM Kendaraan Operasional' + (unit ? ' ' + esc(unit) : '') + '</div>' +
+    '<table class="print-kv">' +
+    '<tr><td style="width:28%">Kegiatan</td><td>: ' + esc(p.aktivitas) + '</td></tr>' +
+    '<tr><td>Nopol / Tgl Pengisian</td><td>: ' + esc(p.plat) + ' / ' + fmtTanggal(p.tanggal) + '</td></tr>' +
+    '<tr><td>Jenis Kendaraan / BBM</td><td>: ' + esc(jenisKendaraan) + ' / ' + esc(p.jenis_bbm) + '</td></tr>' +
+    '<tr><td>Nama Driver</td><td>: ' + esc(p.sopir) + '</td></tr>' +
+    '</table>' +
+    // Semua foto lampiran (4-8) muat dalam satu lembar dokumentasi:
+    // dua kolom, tinggi foto menyesuaikan jumlah baris.
+    '<div class="dok-grid baris-' + Math.max(1, Math.ceil(fotos.length / 2)) + '">' +
+    fotos.map(function (foto, i) {
+      return '<figure>' + gambar(i) + '<figcaption>Foto ' + (i + 1) + '</figcaption></figure>';
+    }).join('') +
+    '</div>' +
+    '</section>';
+}
+
+/* Template resmi kartu kerja kendaraan, dicetak landscape.
+   Baris adalah gabungan catatan harian dan pengajuan BBM disetujui
+   dari server; sel kosong tampil tanda strip seperti contoh resmi. */
+function templateKartuKerja(kk, s) {
+  var v = kk.kendaraan;
+  var parts = String(kk.bulan).split('-');
+  var tahun = Number(parts[0]), bulan = Number(parts[1]);
+  var jumlahHari = new Date(tahun, bulan, 0).getDate();
+  var byDay = {};
+  (kk.rows || []).forEach(function (r) {
+    var day = Number(String(r.tanggal).substring(8, 10));
+    if (!byDay[day]) byDay[day] = [];
+    byDay[day].push(r);
+  });
+  function selNilai(value, format) {
+    return value == null || value === '' ? '-' : format(value);
+  }
+
+  var body = '';
+  for (var day = 1; day <= jumlahHari; day++) {
+    var rows = byDay[day] || [null];
+    rows.forEach(function (r) {
+      body += '<tr><td class="center">' + day + '</td>' +
+        '<td class="right">' + selNilai(r && r.km_awal, fmtNum) + '</td>' +
+        '<td class="right">' + selNilai(r && r.km_akhir, fmtNum) + '</td>' +
+        '<td class="right">' + selNilai(r && r.jumlah_km, fmtNum) + '</td>' +
+        '<td class="right">' + selNilai(r && r.liter, fmtLiter2) + '</td>' +
+        '<td class="right">' + selNilai(r && r.nominal, fmtRp) + '</td>' +
+        '<td>' + (r && r.aktivitas ? esc(r.aktivitas) : '-') + '</td>' +
+        '<td>' + (r && r.keterangan ? esc(r.keterangan) : '-') + '</td></tr>';
+    });
+  }
+
+  var akhirBulan = kk.bulan + '-' + String(jumlahHari).padStart(2, '0');
+  return '<section class="page landscape kartu-kerja-print">' + kopTeksHtml(s) +
+    '<div class="doc-title">' + esc(s.judul_kartu_kerja || 'KARTU KERJA KENDARAAN') + '</div>' +
+    '<table class="print-kv">' +
+    '<tr><td style="width:22%">Bulan</td><td>: ' + esc(fmtBulan(kk.bulan)) + '</td></tr>' +
+    '<tr><td>Nomor Polisi</td><td>: ' + esc(v.plat) + '</td></tr>' +
+    '</table>' +
+    '<table class="print-table"><thead>' +
+    '<tr><th rowspan="2">Tanggal</th><th colspan="3">Jarak Tempuh (KM)</th>' +
+    '<th rowspan="2">Bahan Bakar Minyak (Ltr)</th><th rowspan="2">Jumlah (Rp)</th>' +
+    '<th rowspan="2">Aktivitas</th><th rowspan="2">Keterangan</th></tr>' +
+    '<tr><th>KM Awal</th><th>KM Akhir</th><th>Jumlah (KM)</th></tr>' +
+    '<tr><th>(1)</th><th>(2)</th><th>(3)</th><th>(4)</th><th>(5)</th><th>(6)</th><th>(7)</th><th>(8)</th></tr>' +
+    '</thead><tbody>' + body +
+    '</tbody></table>' +
+    '<p class="right">' + tempatTanggal(s, akhirBulan) + '</p>' +
+    '<div class="sign-grid">' +
+    '<div><div>Diketahui,</div>' +
+    signBlockPangkat(s.pptk_jabatan || 'Pejabat Pelaksana Teknis Kegiatan',
+      (kk.pptk && kk.pptk.nama) || s.pptk_nama,
+      (kk.pptk && kk.pptk.pangkat) || s.pptk_pangkat,
+      (kk.pptk && kk.pptk.nip) || s.pptk_nip) + '</div>' +
+    signBlock('Pemegang Kendaraan', v.pemegang, v.nip_pemegang) +
+    '</div></section>';
+}
+
+async function printPackage(id, btn) {
+  var restore = setBusy(btn, 'Menyiapkan…');
+  try {
+    var data = requireObject(await callTimeout(60000, 'getPrintPackage', [state.token, id, true]),
+      'Paket SPJ belum dapat dimuat. Tekan Coba Lagi.');
+    var p = requireObject(data.pengajuan, 'Paket SPJ belum dapat dimuat. Tekan Coba Lagi.');
+    var s = asObject(data.pengaturan);
+    data.kartu_kerja = requireObject(data.kartu_kerja, 'Kartu kerja belum dapat dimuat. Tekan Coba Lagi.');
+    data.kartu_kerja.kendaraan = asObject(data.kartu_kerja.kendaraan);
+    var jumlahFoto = Number(data.jumlah_foto || 0);
+    var fotoLampiran = [];
+    for (var fi = 0; fi < jumlahFoto; fi++) {
+      if (btn) btn.textContent = 'Memuat foto ' + (fi + 1) + '/' + jumlahFoto + '…';
+      var foto = '';
+      try {
+        foto = await callTimeout(60000, 'getPhoto', [state.token, id, fi]);
+      } catch (e1) {
+        // Satu kali coba lagi khusus foto ini, bukan mengulang semuanya.
+        foto = await callTimeout(60000, 'getPhoto', [state.token, id, fi]);
+      }
+      fotoLampiran.push(typeof foto === 'string' ? foto : '');
+    }
+    el('printArea').innerHTML =
+      templatePO(p, data.kartu_kerja.kendaraan, s) +
+      templateDokumentasi(p, fotoLampiran, data.kartu_kerja.kendaraan, s) +
+      templateKartuKerja(data.kartu_kerja, s);
+    restore();
+    setTimeout(function () { window.print(); }, 350);
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+
+/* ================================================================== */
+/* Modul Service (v3) — pemohon, pemeriksa, kartu kendali, cetak      */
+/* ================================================================== */
+
+function publicPilihHtml() {
+  return '<p class="muted">Pilih dulu mau mengisi apa. Tidak perlu login.</p>' +
+    '<div class="budget-grid">' +
+    '<button class="card budget-card module-card" onclick="state.revision=null;renderPublic(\'pengajuan\')">' +
+    '<div class="module-icon">⛽</div><h2>Isi BBM</h2>' +
+    '<p class="muted">Pengajuan pengisian bahan bakar kendaraan, seperti sebelumnya.</p>' +
+    '<strong>Mulai isi BBM →</strong></button>' +
+    '<button class="card budget-card module-card" onclick="state.revisionService=null;renderPublic(\'service\')">' +
+    '<div class="module-icon">🔧</div><h2>Service Kendaraan</h2>' +
+    '<p class="muted">Pengajuan servis/perbaikan: rincian item satu-satu, total otomatis, foto lampiran wajib.</p>' +
+    '<strong>Mulai isi Service →</strong></button>' +
+    '</div>' +
+    '<p class="muted"><a href="#" onclick="renderPublic(\'catatan\');return false">Catatan Harian Kendaraan</a>' +
+    ' &nbsp;·&nbsp; <a href="#" onclick="renderPublic(\'perbaiki\');return false">Perbaiki pengajuan</a>' +
+    ' bila pemeriksa meminta perbaikan (BBM atau Service, sesuai kode tanda terima).</p>';
+}
+
+function serviceItemRowHtml(it) {
+  it = it || {};
+  return '<div class="svc-item">' +
+    '<div><label>Nama item / pekerjaan</label>' +
+    '<input class="svc-nama" value="' + esc(it.nama || '') + '" placeholder="Contoh: Ganti oli mesin"></div>' +
+    '<div><label>Jumlah</label><input class="svc-jumlah" type="number" min="0" step="0.01" inputmode="decimal" ' +
+    'value="' + esc(it.jumlah == null ? 1 : it.jumlah) + '" oninput="updateServiceTotal()"></div>' +
+    '<div><label>Harga satuan (Rp)</label><input class="svc-harga" type="number" min="0" step="1" inputmode="numeric" ' +
+    'value="' + esc(it.harga_satuan == null ? '' : it.harga_satuan) + '" oninput="updateServiceTotal()"></div>' +
+    '<div><label>Subtotal</label><input class="svc-subtotal" readonly value="-"></div>' +
+    '<div><label>&nbsp;</label><button class="btn small danger" type="button" ' +
+    'onclick="hapusItemService(this)">Hapus</button></div>' +
+    '</div>';
+}
+
+function tambahItemService() {
+  var box = el('svc_items');
+  if (!box) return;
+  if (box.querySelectorAll('.svc-item').length >= 50) {
+    toast('Rincian item maksimal 50 baris.'); return;
+  }
+  box.insertAdjacentHTML('beforeend', serviceItemRowHtml({}));
+  updateServiceTotal();
+}
+
+function hapusItemService(btn) {
+  var row = btn.closest('.svc-item');
+  var box = el('svc_items');
+  if (box && box.querySelectorAll('.svc-item').length <= 1) {
+    toast('Minimal satu item.'); return;
+  }
+  if (row) row.remove();
+  updateServiceTotal();
+}
+
+function bacaItemService() {
+  return Array.prototype.map.call(document.querySelectorAll('.svc-item'), function (row) {
+    return {
+      nama: row.querySelector('.svc-nama').value,
+      jumlah: Number(row.querySelector('.svc-jumlah').value),
+      harga_satuan: Number(row.querySelector('.svc-harga').value)
+    };
+  });
+}
+
+function updateServiceTotal() {
+  var total = 0;
+  Array.prototype.forEach.call(document.querySelectorAll('.svc-item'), function (row) {
+    var jumlah = Number(row.querySelector('.svc-jumlah').value) || 0;
+    var harga = Number(row.querySelector('.svc-harga').value) || 0;
+    var subtotal = Math.round(jumlah * harga);
+    total += subtotal;
+    row.querySelector('.svc-subtotal').value = subtotal ? fmtRp(subtotal) : '-';
+  });
+  if (adaEl('svc_total')) el('svc_total').textContent = fmtRp(total);
+  return total;
+}
+
+function publicServiceHtml(p) {
+  p = p || {};
+  state.formPhotos = [];
+  var editing = !!state.revisionService;
+  var items = asArray(p.items).length ? p.items : [{}];
+  return '<div id="publicError"></div>' +
+    (editing && p.catatan_pemeriksa
+      ? '<div class="notice"><strong>Catatan pemeriksa:</strong> ' + esc(p.catatan_pemeriksa) + '</div>' : '') +
+    '<div class="honeypot"><label>Website</label><input id="pub_website" tabindex="-1" autocomplete="off"></div>' +
+    '<div class="grid">' +
+    '<div><label>Tanggal service</label><input id="svc_tanggal" type="date" value="' +
+    esc(p.tanggal || todayInput()) + '"></div>' +
+    '<div>' + publicVehicleBoxHtml(p.kendaraan_id || '') + '</div>' +
+    '<div><label>Nama pemohon / driver</label><input id="svc_sopir" value="' + esc(p.sopir || '') + '"></div>' +
+    '<div><label>Bengkel</label><input id="svc_bengkel" value="' + esc(p.bengkel || '') +
+    '" placeholder="Nama bengkel, diketik bebas"></div>' +
+    '</div>' +
+    '<label>Keterangan (bila ada)</label><textarea id="svc_keterangan">' +
+    esc(p.keterangan || '') + '</textarea>' +
+    '<h3>Rincian Item Service</h3>' +
+    '<p class="muted">Isi satu-satu: nama item/pekerjaan, jumlah, dan harga satuan. Total dihitung otomatis.</p>' +
+    '<div id="svc_items">' + items.map(serviceItemRowHtml).join('') + '</div>' +
+    '<div class="actions"><button class="btn secondary" type="button" onclick="tambahItemService()">+ Tambah Item</button></div>' +
+    '<div class="amount-box-screen">Total biaya service: <strong id="svc_total">Rp0</strong></div>' +
+    photoLampiranField(editing) +
+    '<div class="actions"><button class="btn" id="btnServiceKirim" onclick="submitServicePublic(this)">' +
+    (editing ? 'Kirim Perbaikan Service' : 'Kirim Pengajuan Service') + '</button></div>';
+}
+
+async function submitServicePublic(btn) {
+  var restore = setBusy(btn, 'Mengirim…');
+  try {
+    if (!adaEl('pub_kendaraan')) throw new Error('Daftar kendaraan belum termuat. Tekan Coba Lagi pada bagian kendaraan.');
+    var payload = {
+      tanggal: el('svc_tanggal').value,
+      kendaraan_id: el('pub_kendaraan').value,
+      sopir: el('svc_sopir').value,
+      bengkel: el('svc_bengkel').value,
+      keterangan: el('svc_keterangan').value,
+      items: bacaItemService(),
+      website: adaEl('pub_website') ? el('pub_website').value : '',
+      client_id: clientId(),
+      foto_lampiran: photoPayloads()
+    };
+    validatePhotoSelection(!!state.revisionService);
+    if (state.revisionService) {
+      var fixed = requireObject(await callTimeout(90000, 'submitPublicRevisionService',
+        [state.revisionCode, state.revisionPlat, payload]),
+        'Perbaikan belum dapat dipastikan terkirim. Periksa koneksi lalu coba lagi.');
+      state.revisionService = null;
+      renderPublicReceipt({
+        judul: 'Perbaikan service terkirim',
+        pesan: 'Pengajuan service ' + fixed.plat + ' (' + fmtRp(fixed.total) +
+          ') masuk kembali ke pemeriksa ' + fixed.bidang_nama + '.',
+        kode: state.revisionCode
+      });
+    } else {
+      var receipt = requireObject(await callTimeout(90000, 'submitPublicService', [payload]),
+        'Pengajuan belum dapat dipastikan terkirim. Periksa koneksi lalu coba lagi.');
+      renderPublicReceipt({
+        judul: 'Pengajuan service terkirim',
+        pesan: 'Pengajuan service ' + receipt.plat + ' (' + fmtRp(receipt.total) +
+          ') masuk ke pemeriksa ' + receipt.bidang_nama +
+          '. Simpan kode ini bila pemeriksa meminta perbaikan.',
+        kode: receipt.kode_tanda_terima
+      });
+    }
+  } catch (e) {
+    restore();
+    el('publicError').innerHTML = '<div class="error">' + esc(friendlyError(e)) +
+      ' Isian, rincian item, dan foto tetap ada, silakan coba lagi.</div>';
+    window.scrollTo(0, 0);
+  }
+}
+
+/* ---------------- Admin/pemeriksa: pilih modul ---------------- */
+
+function pilihModul(modul) {
+  state.module = modul;
+  state.dashboardPrefetch = null;
+  renderApp('beranda');
+}
+
+function viewModulePicker() {
+  shell('<div class="card"><h1>Pilih Modul</h1>' +
+    '<p class="muted">Mau melihat yang mana dulu, ' + esc(state.user.nama) + '?</p>' +
+    '<div class="budget-grid">' +
+    '<button class="card budget-card module-card" onclick="pilihModul(\'BBM\')">' +
+    '<div class="module-icon">⛽</div><h2>BBM</h2>' +
+    '<p class="muted">Pengajuan BBM, kartu kendali BBM, dan pengaturan seperti sebelumnya.</p>' +
+    '<strong>Buka BBM →</strong></button>' +
+    '<button class="card budget-card module-card" onclick="pilihModul(\'SERVICE\')">' +
+    '<div class="module-icon">🔧</div><h2>Service</h2>' +
+    '<p class="muted">Pengajuan service kendaraan, kartu kendali service, dan sisa anggaran service per bidang.</p>' +
+    '<strong>Buka Service →</strong></button>' +
+    '</div></div>');
+}
+
+function serviceYearBox() {
+  var years = [state.tahun - 1, state.tahun, state.tahun + 1].filter(function (y, i, a) {
+    return a.indexOf(y) === i;
+  }).map(function (y) {
+    return '<option value="' + y + '"' + (y === state.tahun ? ' selected' : '') + '>' + y + '</option>';
+  }).join('');
+  return '<div style="max-width:180px"><label>Tahun</label>' +
+    '<select onchange="state.tahun=Number(this.value);renderApp(\'beranda\')">' + years + '</select></div>';
+}
+
+async function viewServiceDashboard() {
+  var scope = state.user.peran === 'ADMIN' ? state.selectedBidang : '';
+  var d = null;
+  var pre = state.dashboardServicePrefetch;
+  if (pre && Number(pre.tahun) === Number(state.tahun) && !scope) {
+    d = pre;
+  } else {
+    d = requireObject(await callTimeout(30000, 'getServiceDashboard',
+      [state.token, state.tahun, scope]),
+      'Beranda service belum dapat dimuat. Tekan Coba Lagi.');
+  }
+  state.dashboardServicePrefetch = null;
+
+  if (state.user.peran === 'ADMIN' && !state.selectedBidang) {
+    var cards = asArray(d.bidang).map(function (b) {
+      var label = String(b.nama || '').replace(/^BBM\s+/i, 'Service ');
+      return '<button class="card budget-card" onclick="pilihAnggaran(\'' + esc(b.id) + '\')">' +
+        '<h2>' + esc(label) + '</h2>' +
+        '<div class="muted">Sisa anggaran service ' + d.tahun + '</div>' +
+        '<div class="money">' + (b.pagu_diatur ? fmtRp(b.sisa) : 'Pagu belum diatur') + '</div>' +
+        '<div class="muted">Pagu ' + fmtRp(b.pagu) + ' · Realisasi ' + fmtRp(b.realisasi) +
+        ' · Menunggu ' + fmtRp(b.menunggu) + '</div>' +
+        '<p><span class="badge DIAJUKAN">' + (b.counts ? b.counts.DIAJUKAN : 0) +
+        ' menunggu diperiksa</span></p>' +
+        '<strong>Buka ' + esc(label) + ' →</strong></button>';
+    }).join('');
+    shell('<div class="card"><h1>Service — Pilih Anggaran</h1>' + serviceYearBox() + '</div>' +
+      '<div class="budget-grid">' + cards + '</div>');
+    return;
+  }
+
+  var bidang = asArray(d.bidang)[0] || {};
+  var c = d.counts || {};
+  var pct = Math.min(100, Math.max(0, bidang.persen || 0));
+  shell(
+    '<div class="card"><h1>Beranda Service</h1>' +
+    '<p>' + anggaranHeaderHtml() + '</p>' + serviceYearBox() +
+    '<div class="actions"><button class="btn" onclick="renderApp(\'pengajuan\')">Lihat Pengajuan Service</button>' +
+    '<button class="btn secondary" onclick="renderApp(\'kartu-kendali\')">Kartu Kendali Service</button></div></div>' +
+    '<div class="card pocket"><div class="muted">Anggaran Service</div>' +
+    (bidang.pagu_diatur
+      ? '<div class="muted">Sisa anggaran</div><div class="money">' + fmtRp(bidang.sisa) + '</div>' +
+        '<div class="progress"><span style="width:' + pct + '%"></span></div>' +
+        '<dl class="kv"><dt>Pagu</dt><dd>' + fmtRp(bidang.pagu) + '</dd>' +
+        '<dt>Realisasi</dt><dd>' + fmtRp(bidang.realisasi) + '</dd>' +
+        '<dt>Menunggu</dt><dd>' + fmtRp(bidang.menunggu) + '</dd>' +
+        '<dt>Sisa tersedia</dt><dd>' + fmtRp(bidang.sisa_tersedia) + '</dd></dl>'
+      : '<div class="notice">Pagu service belum diatur. Buka Pengaturan → Anggaran, isi Pagu Service.</div>') +
+    '</div>' +
+    '<div class="card"><h2>Pengajuan Service ' + d.tahun + '</h2><div class="grid3">' +
+    '<div><div class="muted">Menunggu diperiksa</div><div class="money">' + (c.DIAJUKAN || 0) + '</div></div>' +
+    '<div><div class="muted">Perlu perbaikan</div><div class="money">' + (c.PERLU_PERBAIKAN || 0) + '</div></div>' +
+    '<div><div class="muted">Disetujui / sudah SPJ</div><div class="money">' +
+    ((c.DISETUJUI || 0) + (c.SUDAH_SPJ || 0)) + '</div></div>' +
+    '</div></div>'
+  );
+}
+
+async function viewServiceList() {
+  var f = state.serviceFilters || {};
+  f.bidang_id = state.user.peran === 'ADMIN' ? state.selectedBidang : '';
+  shell(
+    '<div class="card"><h1>Pengajuan Service</h1>' +
+    '<p>' + anggaranHeaderHtml() + '</p>' +
+    '<div class="filters" style="grid-template-columns:1fr 1fr">' +
+    '<div><label>Status</label><select id="sf_status"><option value="">Semua status</option>' +
+    ['DIAJUKAN','PERLU_PERBAIKAN','DISETUJUI','SUDAH_SPJ','DITOLAK'].map(function (st) {
+      return '<option value="' + st + '"' + (f.status === st ? ' selected' : '') + '>' +
+        statusLabel(st) + '</option>';
+    }).join('') + '</select></div>' +
+    '<div><label>Cari plat / pemohon / bengkel</label><input id="sf_cari" value="' +
+    esc(f.cari || '') + '"></div>' +
+    '</div><div class="actions"><button class="btn" onclick="applyServiceFilters()">Tampilkan</button></div></div>' +
+    '<div class="card" id="serviceListBox"><div class="skeleton"></div><div class="skeleton short"></div>' +
+    '<p class="muted" style="text-align:center">Memuat pengajuan service…</p></div>'
+  );
+  try {
+    var rows = requireArray(await callTimeout(30000, 'listService', [state.token, f]),
+      'Data pengajuan service belum dapat dimuat. Tekan Coba Lagi.');
+    if (!rows.length) {
+      el('serviceListBox').innerHTML = '<p class="muted">Belum ada pengajuan service.</p>';
+      return;
+    }
+    el('serviceListBox').innerHTML = '<div class="tablewrap"><table><thead><tr>' +
+      '<th>Tanggal</th><th>Kendaraan</th><th>Pemohon</th><th>Bengkel</th><th>Total</th><th>Status</th><th></th>' +
+      '</tr></thead><tbody>' + rows.map(function (p) {
+        return '<tr><td>' + fmtTanggal(p.tanggal) + '</td><td><strong>' + esc(p.plat) + '</strong></td>' +
+          '<td>' + esc(p.sopir) + '</td><td>' + esc(p.bengkel) + '</td>' +
+          '<td>' + fmtRp(p.total) + '</td><td><span class="badge ' + esc(p.status) + '">' +
+          esc(statusLabel(p.status)) + '</span></td>' +
+          '<td><button class="btn small" onclick="viewServiceDetail(\'' + esc(p.id) + '\')">Lihat</button></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  } catch (e) {
+    el('serviceListBox').innerHTML = '<div class="error">' + esc(friendlyError(e)) + '</div>' +
+      '<div class="actions"><button class="btn" onclick="renderApp(\'pengajuan\')">Coba Lagi</button></div>';
+  }
+}
+
+function applyServiceFilters() {
+  state.serviceFilters = { status: el('sf_status').value, cari: el('sf_cari').value };
+  renderApp('pengajuan');
+}
+
+async function viewServiceDetail(id) {
+  state.view = 'pengajuan';
+  shell('<div class="card"><div class="skeleton"></div><div class="skeleton short"></div>' +
+    '<p class="muted" style="text-align:center">Memuat detail service…</p></div>');
+  try {
+    var p = requireObject(await callTimeout(30000, 'getService', [state.token, id]),
+      'Detail pengajuan service belum dapat dimuat. Tekan Coba Lagi.');
+    state.serviceDetail = p;
+    state.pptk = asArray(p.pptk_options);
+    var canDecide = isReviewer() && p.status === 'DIAJUKAN';
+    var canPrint = isReviewer() && ['DISETUJUI', 'SUDAH_SPJ'].indexOf(p.status) >= 0;
+
+    var actions = '<button class="btn secondary" onclick="renderApp(\'pengajuan\')">Kembali</button>';
+    if (canPrint) actions += '<button class="btn info" onclick="printServicePackage(\'' +
+      esc(p.id) + '\',this)">Cetak Paket SPJ Service</button>';
+    if (isReviewer() && p.status === 'DISETUJUI') {
+      actions += '<button class="btn" onclick="doMarkServiceSpj(\'' + esc(p.id) +
+        '\',this)">Tandai sudah SPJ</button>';
+    }
+
+    var decideBox = '';
+    if (canDecide) {
+      var pptkAktif = state.pptk.filter(function (r) { return r.aktif; });
+      decideBox = '<div class="card"><h2>Pemeriksaan</h2>' +
+        '<label>PPTK</label><select id="svc_decide_pptk">' +
+        (pptkAktif.length
+          ? pptkAktif.map(function (r) {
+              return '<option value="' + esc(r.id) + '"' +
+                (r.id === p.pptk_default_id ? ' selected' : '') + '>' + esc(r.nama) +
+                (r.pangkat ? ' — ' + esc(r.pangkat) : '') + '</option>';
+            }).join('')
+          : '<option value="">PPTK belum diatur</option>') +
+        '</select>' +
+        (pptkAktif.length ? '' :
+          '<div class="actions" style="margin-top:8px"><button class="btn small secondary" ' +
+          'onclick="renderApp(\'pengaturan\')">Atur PPTK</button></div>') +
+        '<label>Catatan pemeriksa (wajib bila minta perbaikan/menolak)</label>' +
+        '<textarea id="svc_decide_note" placeholder="Tulis catatan bila ada"></textarea>' +
+        '<div class="actions">' +
+        '<button class="btn" onclick="doDecideService(\'DISETUJUI\',this)">Setujui</button>' +
+        '<button class="btn warn" onclick="doDecideService(\'PERLU_PERBAIKAN\',this)">Minta perbaikan</button>' +
+        '<button class="btn danger" onclick="doDecideService(\'DITOLAK\',this)">Tolak</button></div></div>';
+    }
+
+    var itemRows = asArray(p.items).map(function (it, i) {
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.nama) + '</td>' +
+        '<td class="right">' + fmtNum(it.jumlah) + '</td>' +
+        '<td class="right">' + fmtRp(it.harga_satuan) + '</td>' +
+        '<td class="right">' + fmtRp(it.subtotal) + '</td></tr>';
+    }).join('');
+
+    shell(
+      '<div class="card"><h1>Detail Pengajuan Service</h1>' +
+      '<p><span class="badge ' + esc(p.status) + '">' + esc(statusLabel(p.status)) + '</span></p>' +
+      (p.catatan_pemeriksa ? '<div class="notice"><strong>Catatan pemeriksa:</strong> ' +
+        esc(p.catatan_pemeriksa) + '</div>' : '') +
+      '<dl class="kv">' +
+      '<dt>Tanggal service</dt><dd>' + fmtTanggal(p.tanggal) + '</dd>' +
+      '<dt>Kendaraan</dt><dd>' + esc(p.plat) +
+      (p.jenis_kendaraan ? ' (' + esc(p.jenis_kendaraan) + ')' : '') + '</dd>' +
+      '<dt>Anggaran / bidang</dt><dd>' + esc(p.bidang_nama || 'Belum ditetapkan') + '</dd>' +
+      (p.pptk_nama ? '<dt>PPTK</dt><dd>' + esc(p.pptk_nama) +
+        (p.pptk_pangkat ? ' — ' + esc(p.pptk_pangkat) : '') + '</dd>' : '') +
+      (p.nomor_po ? '<dt>Nomor PO</dt><dd>' + esc(p.nomor_po) + '</dd>' : '') +
+      '<dt>Pemegang</dt><dd>' + esc(p.pemegang) + '</dd>' +
+      '<dt>Pemohon / driver</dt><dd>' + esc(p.sopir) + '</dd>' +
+      '<dt>Bengkel</dt><dd>' + esc(p.bengkel) + '</dd>' +
+      (p.keterangan ? '<dt>Keterangan</dt><dd>' + esc(p.keterangan) + '</dd>' : '') +
+      (p.pemeriksa_nama ? '<dt>Pemeriksa</dt><dd>' + esc(p.pemeriksa_nama) + ' — ' +
+        esc(p.waktu_keputusan) + '</dd>' : '') +
+      (p.waktu_spj ? '<dt>Sudah SPJ</dt><dd>' + esc(p.waktu_spj) + ' oleh ' + esc(p.spj_oleh) + '</dd>' : '') +
+      '</dl>' +
+      '<h3>Rincian Item</h3><div class="tablewrap"><table><thead><tr>' +
+      '<th>No</th><th>Item / Pekerjaan</th><th>Jumlah</th><th>Harga Satuan</th><th>Subtotal</th>' +
+      '</tr></thead><tbody>' + itemRows +
+      '<tr><th colspan="4" class="right">Total</th><th class="right">' + fmtRp(p.total) + '</th></tr>' +
+      '</tbody></table></div>' +
+      '<div class="actions">' + actions + '</div></div>' +
+      decideBox +
+      '<div class="card"><h2>Lampiran</h2>' +
+      (Number(p.jumlah_foto) > 0
+        ? '<div class="photo-grid">' +
+          Array.from({ length: Number(p.jumlah_foto) }, function (_, i) {
+            return '<div class="photo-box"><strong>Foto ' + (i + 1) + '</strong>' +
+              '<div id="svcPhoto' + i + '" class="loading">Memuat foto…</div></div>';
+          }).join('') + '</div>'
+        : '<p class="muted">Tidak ada foto lampiran.</p>') +
+      '</div>'
+    );
+
+    for (var li = 0; li < Number(p.jumlah_foto || 0); li++) {
+      await loadServiceDetailPhoto('svcPhoto' + li, li, 'Foto ' + (li + 1));
+    }
+  } catch (e) {
+    shell('<div class="card"><div class="error">' + esc(friendlyError(e)) + '</div>' +
+      '<div class="actions"><button class="btn secondary" onclick="renderApp(\'pengajuan\')">Kembali</button></div></div>');
+  }
+}
+
+async function loadServiceDetailPhoto(elementId, index, label) {
+  var box = el(elementId);
+  if (!box || !state.serviceDetail) return;
+  box.innerHTML = '<div class="loading">Memuat foto…</div>';
+  try {
+    var foto = await callTimeout(30000, 'getServicePhoto', [state.token, state.serviceDetail.id, index]);
+    box.innerHTML = foto
+      ? '<img alt="' + esc(label) + '" src="' + foto + '">'
+      : 'Foto tidak tersedia.';
+  } catch (e) {
+    box.innerHTML = '<div class="photo-error">Foto gagal dimuat.</div>' +
+      '<div class="actions"><button class="btn small secondary" onclick="loadServiceDetailPhoto(\'' +
+      elementId + '\',' + index + ',\'' + label + '\')">Muat Ulang Foto</button></div>';
+  }
+}
+
+async function doDecideService(keputusan, btn) {
+  var restore = setBusy(btn, 'Menyimpan…');
+  try {
+    var note = el('svc_decide_note').value;
+    if (keputusan !== 'DISETUJUI' && !note.trim()) {
+      restore();
+      toast('Catatan wajib diisi untuk perbaikan atau penolakan.'); return;
+    }
+    if (!await confirmDialog('Keputusan yang akan disimpan: ' + statusLabel(keputusan) +
+        '. Lanjutkan?', 'Ya, ' + statusLabel(keputusan))) { restore(); return; }
+    await callTimeout(60000, 'decideService', [state.token, state.serviceDetail.id, keputusan, note,
+      adaEl('svc_decide_pptk') ? el('svc_decide_pptk').value : '']);
+    toast('Keputusan tersimpan.');
+    viewServiceDetail(state.serviceDetail.id);
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+async function doMarkServiceSpj(id, btn) {
+  if (!await confirmDialog('Tandai pengajuan service ini sudah SPJ? Paket tetap bisa dicetak ulang.',
+      'Ya, tandai SPJ')) return;
+  var restore = setBusy(btn, 'Menyimpan…');
+  try {
+    await callTimeout(30000, 'markServiceSpj', [state.token, id]);
+    toast('Pengajuan service ditandai sudah SPJ.');
+    viewServiceDetail(id);
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+async function viewServiceKartuKendali() {
+  var bidangId = state.selectedBidang || state.user.bidang_id || '';
+  shell('<div class="card"><h1>Kartu Kendali Service</h1>' +
+    '<p>' + anggaranHeaderHtml() + '</p>' +
+    '<div style="max-width:180px"><label>Tahun</label>' +
+    '<input id="skk_tahun" type="number" value="' + state.tahun + '" ' +
+    'onchange="state.tahun=Number(this.value);renderApp(\'kartu-kendali\')"></div>' +
+    '<div class="actions"><button class="btn info" onclick="printKartuKendaliService(this)">Cetak Kartu Kendali</button></div>' +
+    '<div id="skkBox"><div class="skeleton"></div><div class="skeleton short"></div>' +
+    '<p class="muted" style="text-align:center">Memuat kartu kendali service…</p></div></div>');
+  try {
+    var kk = requireObject(await callTimeout(30000, 'getKartuKendaliService',
+      [state.token, { bidang_id: bidangId, tahun: state.tahun }]),
+      'Kartu kendali service belum dapat dimuat. Tekan Coba Lagi.');
+    state.kartuKendaliService = kk;
+    el('skkBox').innerHTML = kartuKendaliServiceHtml(kk);
+  } catch (e) {
+    el('skkBox').innerHTML = '<div class="error">' + esc(friendlyError(e)) + '</div>' +
+      '<div class="actions"><button class="btn" onclick="renderApp(\'kartu-kendali\')">Coba Lagi</button></div>';
+  }
+}
+
+function kartuKendaliServiceHtml(kk) {
+  var rows = asArray(kk.rows).map(function (r, i) {
+    return '<tr><td>' + (i + 1) + '</td><td>' + fmtTanggal(r.tanggal) + '</td>' +
+      '<td><strong>' + esc(r.plat) + '</strong></td><td>' + esc(r.bengkel) + '</td>' +
+      '<td>' + esc(r.nomor_po || '-') + '</td>' +
+      '<td class="right">' + fmtRp(r.total) + '</td></tr>';
+  }).join('');
+  return '<dl class="kv">' +
+    '<dt>Pagu service ' + kk.tahun + '</dt><dd>' +
+    (kk.pagu_diatur ? fmtRp(kk.pagu) : 'Belum diatur') + '</dd>' +
+    '<dt>Realisasi</dt><dd>' + fmtRp(kk.realisasi) + '</dd>' +
+    '<dt>Menunggu diperiksa</dt><dd>' + fmtRp(kk.menunggu) + '</dd>' +
+    '<dt>Sisa anggaran</dt><dd>' + fmtRp(kk.sisa) + '</dd>' +
+    '<dt>Sisa tersedia</dt><dd>' + fmtRp(kk.sisa_tersedia) + '</dd></dl>' +
+    '<div class="tablewrap" style="margin-top:14px"><table><thead><tr>' +
+    '<th>No</th><th>Tanggal</th><th>Kendaraan</th><th>Bengkel</th><th>Nomor PO</th><th>Total</th>' +
+    '</tr></thead><tbody>' +
+    (rows || '<tr><td colspan="6" class="muted">Belum ada service disetujui tahun ini.</td></tr>') +
+    '<tr><th colspan="5" class="right">Jumlah realisasi</th><th class="right">' +
+    fmtRp(kk.realisasi) + '</th></tr>' +
+    '</tbody></table></div>';
+}
+
+function printKartuKendaliService(btn) {
+  var kk = state.kartuKendaliService;
+  if (!kk) { toast('Kartu kendali belum termuat.'); return; }
+  el('printArea').innerHTML = templateKartuKendaliService(kk, asObject(kk.pengaturan), null);
+  setTimeout(function () { window.print(); }, 350);
+}
+
+async function doSavePaguService(btn) {
+  var restore = setBusy(btn, 'Menyimpan…');
+  try {
+    await callTimeout(30000, 'savePaguService', [state.token, {
+      bidang_id: state.selectedBidang || state.user.bidang_id,
+      tahun: Number(el('ang_tahun').value),
+      pagu: Number(el('ang_pagu_service').value)
+    }]);
+    toast('Pagu service tersimpan.');
+    restore();
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+/* ---------------- Cetak paket service ----------------
+   Format mengikuti PO/Dokumentasi BBM yang sudah disetujui user
+   (kop v2.5.17 persis). Belum ada contoh resmi khusus service,
+   jadi judul/rincian menyesuaikan service dan mudah diganti. */
+
+function templatePOService(p, kendaraan, s) {
+  var jenisKendaraan = p.jenis_kendaraan ||
+    (kendaraan && kendaraan.jenis_kendaraan) || 'Roda Empat';
+  var itemRows = asArray(p.items).map(function (it, i) {
+    return '<tr><td class="center">' + (i + 1) + '</td><td>' + esc(it.nama) + '</td>' +
+      '<td class="right">' + fmtNum(it.jumlah) + '</td>' +
+      '<td class="right">' + fmtRp(it.harga_satuan) + '</td>' +
+      '<td class="right">' + fmtRp(it.subtotal) + '</td></tr>';
+  }).join('');
+  return '<section class="page">' + kopHtml(s) +
+    '<div class="doc-title">' +
+    esc(s.judul_po_service || 'SURAT PENGANTAR SERVIS KENDARAAN') + '</div>' +
+    '<div class="doc-no">Nomor: ' + esc(p.nomor_po || '(nomor diberikan saat disetujui)') + '</div>' +
+    '<div class="po-kepada">Kepada Yth.<br>' +
+    esc(s.penerima_po_jabatan || 'Kepala Satuan') + '<br>di Tempat</div>' +
+    '<div class="po-identitas">Identitas Kendaraan Bermotor</div>' +
+    '<table class="print-kv">' +
+    '<tr><td>Nomor Polisi</td><td>: ' + esc(p.plat) + '</td></tr>' +
+    '<tr><td>Jenis Kendaraan</td><td>: ' + esc(jenisKendaraan) + '</td></tr>' +
+    '<tr><td>Nama Driver</td><td>: ' + esc(p.sopir) + '</td></tr>' +
+    '<tr><td>Bengkel</td><td>: ' + esc(p.bengkel) + '</td></tr>' +
+    (p.keterangan ? '<tr><td>Keterangan</td><td>: ' + esc(p.keterangan) + '</td></tr>' : '') +
+    '</table>' +
+    '<table class="po-table"><thead><tr>' +
+    '<th style="width:6%">No</th><th>Rincian Item / Pekerjaan</th>' +
+    '<th style="width:14%">Jumlah</th><th style="width:20%">Harga Satuan</th>' +
+    '<th style="width:20%">Jumlah</th></tr></thead><tbody>' + itemRows +
+    '<tr><th colspan="4" class="right">Jumlah</th>' +
+    '<th class="right">' + fmtRp(p.total) + '</th></tr>' +
+    '</tbody></table>' +
+    '<div class="sign-po">' +
+    '<div><div>Pengemudi,</div><div class="sign-space"></div>' +
+    '<div class="sign-name">' + esc(p.sopir) + '</div></div>' +
+    '<div><div>' + tempatTanggal(s, p.tanggal) + '</div>' +
+    signBlockPangkat(s.pptk_jabatan || 'Pejabat Pelaksana Teknis Kegiatan',
+      p.pptk_nama || s.pptk_nama, p.pptk_pangkat || s.pptk_pangkat,
+      p.pptk_nip || s.pptk_nip) + '</div>' +
+    '</div>' +
+    '<div class="sign-tengah">' +
+    signBlockPangkat(s.kepala_satuan_jabatan || 'Kepala Satuan',
+      s.kepala_satuan_nama, s.kepala_satuan_pangkat, s.kepala_satuan_nip) +
+    '</div></section>';
+}
+
+function templateDokumentasiService(p, fotos, kendaraan, s) {
+  fotos = asArray(fotos);
+  var unit = (s.unit_dokumentasi || '').trim();
+  var jenisKendaraan = p.jenis_kendaraan ||
+    (kendaraan && kendaraan.jenis_kendaraan) || 'Roda Empat';
+  function gambar(index) {
+    var label = 'Foto ' + (index + 1);
+    return fotos[index]
+      ? '<img alt="' + label + '" src="' + fotos[index] + '">'
+      : '<div style="border:1px solid #999;padding:36px 8px;text-align:center">' +
+        label + ' tidak tersedia.</div>';
+  }
+  return '<section class="page">' + kopHtml(s) +
+    '<div class="doc-title">DOKUMENTASI</div>' +
+    '<div class="doc-no" style="font-weight:700;text-transform:uppercase">' +
+    'Servis Kendaraan Operasional' + (unit ? ' ' + esc(unit) : '') + '</div>' +
+    '<table class="print-kv">' +
+    '<tr><td style="width:28%">Bengkel</td><td>: ' + esc(p.bengkel) + '</td></tr>' +
+    '<tr><td>Nopol / Tgl Service</td><td>: ' + esc(p.plat) + ' / ' + fmtTanggal(p.tanggal) + '</td></tr>' +
+    '<tr><td>Jenis Kendaraan</td><td>: ' + esc(jenisKendaraan) + '</td></tr>' +
+    '<tr><td>Nama Driver</td><td>: ' + esc(p.sopir) + '</td></tr>' +
+    '</table>' +
+    '<div class="dok-grid baris-' + Math.max(1, Math.ceil(fotos.length / 2)) + '">' +
+    fotos.map(function (foto, i) {
+      return '<figure>' + gambar(i) + '<figcaption>Foto ' + (i + 1) + '</figcaption></figure>';
+    }).join('') +
+    '</div>' +
+    '</section>';
+}
+
+function templateKartuKendaliService(kk, s, p) {
+  var rows = asArray(kk.rows).map(function (r, i) {
+    return '<tr><td class="center">' + (i + 1) + '</td>' +
+      '<td>' + fmtTanggal(r.tanggal) + '</td>' +
+      '<td>' + esc(r.plat) + '</td><td>' + esc(r.bengkel) + '</td>' +
+      '<td>' + esc(r.nomor_po || '-') + '</td>' +
+      '<td class="right">' + fmtRp(r.total) + '</td></tr>';
+  }).join('');
+  var tanggalTtd = p && p.tanggal ? p.tanggal : kk.tahun + '-12-31';
+  return '<section class="page">' + kopHtml(s) +
+    '<div class="doc-title">KARTU KENDALI SERVICE KENDARAAN</div>' +
+    '<div class="doc-no">' + esc(String(kk.bidang_nama || '').replace(/^BBM\s+/i, 'Service ')) +
+    ' — Tahun ' + esc(kk.tahun) + '</div>' +
+    '<table class="print-kv">' +
+    '<tr><td>Pagu Anggaran Service</td><td>: ' + fmtRp(kk.pagu) + '</td></tr>' +
+    '<tr><td>Realisasi</td><td>: ' + fmtRp(kk.realisasi) + '</td></tr>' +
+    '<tr><td>Sisa Anggaran</td><td>: ' + fmtRp(kk.sisa) + '</td></tr>' +
+    '</table>' +
+    '<table class="po-table"><thead><tr>' +
+    '<th style="width:6%">No</th><th style="width:18%">Tanggal</th>' +
+    '<th style="width:16%">Kendaraan</th><th>Bengkel</th>' +
+    '<th style="width:24%">Nomor PO</th><th style="width:18%">Jumlah</th>' +
+    '</tr></thead><tbody>' +
+    (rows || '<tr><td colspan="6" class="center">Belum ada service disetujui.</td></tr>') +
+    '<tr><th colspan="5" class="right">Jumlah Realisasi</th>' +
+    '<th class="right">' + fmtRp(kk.realisasi) + '</th></tr>' +
+    '</tbody></table>' +
+    '<p class="right">' + tempatTanggal(s, tanggalTtd) + '</p>' +
+    '<div class="sign-grid">' +
+    '<div><div>Diketahui,</div>' +
+    signBlockPangkat(s.pptk_jabatan || 'Pejabat Pelaksana Teknis Kegiatan',
+      (p && p.pptk_nama) || s.pptk_nama,
+      (p && p.pptk_pangkat) || s.pptk_pangkat,
+      (p && p.pptk_nip) || s.pptk_nip) + '</div>' +
+    signBlockPangkat(s.kepala_satuan_jabatan || 'Kepala Satuan',
+      s.kepala_satuan_nama, s.kepala_satuan_pangkat, s.kepala_satuan_nip) +
+    '</div></section>';
+}
+
+async function printServicePackage(id, btn) {
+  var restore = setBusy(btn, 'Menyiapkan…');
+  try {
+    var data = requireObject(await callTimeout(60000, 'getServicePrintPackage',
+      [state.token, id, true]),
+      'Paket SPJ service belum dapat dimuat. Tekan Coba Lagi.');
+    var p = requireObject(data.pengajuan, 'Paket SPJ service belum dapat dimuat. Tekan Coba Lagi.');
+    var s = asObject(data.pengaturan);
+    var kk = requireObject(data.kartu_kendali, 'Kartu kendali service belum dapat dimuat. Tekan Coba Lagi.');
+    var jumlahFoto = Number(data.jumlah_foto || 0);
+    var fotoLampiran = [];
+    for (var fi = 0; fi < jumlahFoto; fi++) {
+      if (btn) btn.textContent = 'Memuat foto ' + (fi + 1) + '/' + jumlahFoto + '…';
+      var foto = '';
+      try {
+        foto = await callTimeout(60000, 'getServicePhoto', [state.token, id, fi]);
+      } catch (e1) {
+        foto = await callTimeout(60000, 'getServicePhoto', [state.token, id, fi]);
+      }
+      fotoLampiran.push(typeof foto === 'string' ? foto : '');
+    }
+    el('printArea').innerHTML =
+      templatePOService(p, data.kendaraan, s) +
+      templateDokumentasiService(p, fotoLampiran, data.kendaraan, s) +
+      templateKartuKendaliService(kk, s, p);
+    restore();
+    setTimeout(function () { window.print(); }, 350);
+  } catch (e) { restore(); toast(friendlyError(e)); }
+}
+
+
+init();
+</script>
+</body>
+</html>
